@@ -5,7 +5,7 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.utils.ScreenUtils;
 
 public class MyGDXGame extends ApplicationAdapter {
-    SpriteBatch batch;
+    SpriteBatch batch; //klasa do rysowania grafiki
     Player player;
 
     @Override
