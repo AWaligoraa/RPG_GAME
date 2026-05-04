@@ -57,4 +57,11 @@
    <object id="6" x="-11.6727" y="-9.4049"/>
   </objectgroup>
  </tile>
+ <tile id="1022">
+  <objectgroup draworder="index" id="3">
+   <object id="3" x="7" y="17.5">
+    <polygon points="0,0 0.5,11.625 16.875,11.875 16,-1.5"/>
+   </object>
+  </objectgroup>
+ </tile>
 </tileset>
