@@ -26,6 +26,9 @@ public class MapHandler {
     private float currentMapWidth;
     private float currentMapHeight;
 
+    private int[] backgroundLayers;
+    private int[] foregroundLayers;
+
     private TiledMap tiledMap;
     private OrthogonalTiledMapRenderer mapRenderer;
     private OrthographicCamera camera;
@@ -55,7 +58,37 @@ public class MapHandler {
         camera.zoom = 0.8f;
         camera.update();
 
+        Array<Integer> bgList = new Array<>();
+        Array<Integer> fgList = new Array<>();
+
+        for (int i = 0; i < tiledMap.getLayers().getCount(); i++) {
+            String name = tiledMap.getLayers().get(i).getName();
+            if (name.startsWith("FG_")) {
+                fgList.add(i);
+            } else if (name.startsWith("BG_")) {
+                bgList.add(i);
+            }
+
+        }
+
+        backgroundLayers = toIntArray(bgList);
+        foregroundLayers = toIntArray(fgList);
+
         loadCollisions();
+    }
+
+    private int[] toIntArray(Array<Integer> list) {
+        int[] res = new int[list.size];
+        for(int i=0; i<list.size; i++) res[i] = list.get(i);
+        return res;
+    }
+
+    public void renderBackground() {
+        mapRenderer.render(backgroundLayers);
+    }
+
+    public void renderForeground() {
+        mapRenderer.render(foregroundLayers);
     }
 
     private void loadCollisions() {
