@@ -46,13 +46,14 @@ public class MyGDXGame extends ApplicationAdapter {
         ScreenUtils.clear(0f, 0f, 0f, 1f);
 
         // 4. Renderuj mapę (mapRenderer.setView już wywołany w updateCamera)
-        mapHandler.render();
-
+        mapHandler.renderBackground();
         // 5. Rysuj gracza – SpriteBatch musi używać tej samej kamery co mapa
         batch.setProjectionMatrix(mapHandler.getCamera().combined);
         batch.begin();
         player.draw(batch);
         batch.end();
+
+        mapHandler.renderForeground();
     }
 
     @Override
