@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<map version="1.10" tiledversion="1.12.1" orientation="orthogonal" renderorder="right-down" width="10" height="10" tilewidth="32" tileheight="32" infinite="0" nextlayerid="11" nextobjectid="34">
+ <tileset firstgid="1" name="fancy_mansion_room_door_tiles" tilewidth="32" tileheight="32" tilecount="216" columns="18">
+  <image source="fancy_mansion_room_door_tiles.png" width="576" height="384"/>
+ </tileset>
+ <tileset firstgid="217" name="fancy_mansion_furnitureset_withshadow" tilewidth="32" tileheight="32" tilecount="195" columns="13">
+  <image source="fancy_mansion_furnitureset_withshadow.png" width="416" height="480"/>
+ </tileset>
+ <tileset firstgid="412" name="fancy_mansion_furnitureset" tilewidth="32" tileheight="32" tilecount="195" columns="13">
+  <image source="fancy_mansion_furnitureset.png" width="416" height="480"/>
+ </tileset>
+ <layer id="7" name="pod drzwi" width="10" height="10">
+  <data encoding="csv">
+0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0
+</data>
+ </layer>
+ <layer id="6" name="obramowka" width="10" height="10">
+  <data encoding="csv">
+0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0
+</data>
+ </layer>
+ <layer id="2" name="podloga" width="10" height="10">
+  <data encoding="csv">
+0,0,0,0,0,0,0,0,0,0,
+0,131,131,131,131,131,131,131,131,0,
+0,149,149,149,149,149,149,149,149,0,
+0,411,411,150,411,411,150,150,150,0,
+0,411,411,411,411,411,150,150,150,0,
+0,411,411,411,411,411,150,150,150,0,
+0,411,411,411,411,411,150,150,150,0,
+0,411,411,411,411,411,150,150,150,0,
+0,411,411,411,411,411,150,150,150,0,
+0,0,0,0,0,0,3221225547,0,0,0
+</data>
+ </layer>
+ <layer id="1" name="sciany" width="10" height="10">
+  <data encoding="csv">
+19,21,21,21,21,21,21,21,21,2684354579,
+37,0,0,25,0,0,0,0,0,76,
+73,0,0,43,0,0,0,0,0,76,
+73,0,0,61,0,0,0,0,0,76,
+73,0,0,0,0,0,0,0,0,76,
+73,0,0,0,0,0,0,0,0,76,
+73,0,0,44,0,0,0,0,0,76,
+73,0,0,44,0,0,0,0,0,76,
+73,0,0,44,0,0,0,0,0,76,
+91,93,93,62,93,93,0,93,93,3221225491
+</data>
+ </layer>
+ <objectgroup id="9" name="Kolizje">
+  <object id="2" x="25.5" y="26" width="269" height="72"/>
+  <object id="3" x="286.5" y="97.5" width="8" height="196.5"/>
+  <object id="4" x="25.5" y="288.5" width="260.5" height="6"/>
+  <object id="5" x="25.5" y="98.5" width="6.5" height="190"/>
+  <object id="6" x="108" y="192" width="7" height="96"/>
+  <object id="7" x="109.5" y="97.5" width="5.5" height="29.5"/>
+  <object id="8" x="32" y="84.5" width="61" height="69"/>
+  <object id="9" x="38" y="152.5" width="8.5" height="7.5"/>
+  <object id="10" x="79" y="151.5" width="11.5" height="10"/>
+  <object id="11" x="34" y="193" width="26" height="27.5"/>
+  <object id="12" x="43" y="219" width="8.5" height="5.5"/>
+  <object id="13" x="44" y="185.5" width="10.5" height="7.5"/>
+  <object id="14" x="55" y="189" width="2.5" height="5"/>
+  <object id="15" x="37" y="187.5" width="9.5" height="5"/>
+  <object id="16" x="35" y="245.5" width="44.5" height="41"/>
+  <object id="17" x="136" y="70" width="16.75" height="85"/>
+  <object id="18" x="134" y="112" width="4" height="16.5"/>
+  <object id="19" x="164" y="174.25" width="21.75" height="18.25"/>
+  <object id="20" x="160.25" y="84.75" width="47.25" height="75"/>
+  <object id="21" x="207.75" y="89.25" width="10.5" height="39.5"/>
+  <object id="22" x="218.25" y="92.75" width="7.25" height="29.25"/>
+  <object id="23" x="225.5" y="128.25" width="28.5" height="32.25"/>
+  <object id="24" x="245" y="113.25" width="8.25" height="17.25"/>
+  <object id="25" x="255.25" y="99.25" width="25" height="28.25"/>
+  <object id="26" x="273.25" y="138" width="13.75" height="56.25"/>
+  <object id="27" x="266.5" y="144.25" width="8" height="35.75"/>
+  <object id="28" x="270" y="215.75" width="17.5" height="72.5"/>
+  <object id="29" x="229.75" y="262.5" width="21.5" height="25.5"/>
+  <object id="30" x="165" y="261.5" width="22.25" height="27"/>
+ </objectgroup>
+ <layer id="3" name="dekoracje" width="10" height="10">
+  <data encoding="csv">
+0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,
+0,373,374,0,0,282,283,0,0,0,
+0,386,387,0,0,295,296,222,0,0,
+0,399,400,0,0,1610613119,1610613145,235,0,0,
+0,348,0,0,0,1610613118,1610613144,0,0,0,
+0,361,0,0,0,0,0,0,312,0,
+0,353,354,0,0,0,0,0,325,0,
+0,366,367,0,0,0,0,0,338,0,
+0,0,0,0,0,0,0,0,0,0
+</data>
+ </layer>
+ <layer id="4" name="dekoracja dodatkowa" width="10" height="10">
+  <data encoding="csv">
+0,0,0,0,0,0,0,0,0,0,
+0,0,250,0,0,252,0,251,0,0,
+0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,2147483913,256,257,0,320,0,
+0,0,0,0,2147483926,269,270,0,294,0,
+0,0,0,0,0,2147483878,0,0,307,0,
+0,0,0,0,0,0,0,0,0,0,
+0,352,0,0,0,0,0,0,0,0,
+0,0,0,0,0,365,0,365,0,0,
+0,0,0,0,0,0,0,0,0,0
+</data>
+ </layer>
+ <layer id="5" name="stol" width="10" height="10">
+  <data encoding="csv">
+0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,347,0,0,0,349,0,
+0,0,0,0,360,350,0,0,362,0,
+0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0
+</data>
+ </layer>
+ <objectgroup id="10" name="Portal">
+  <object id="31" x="190" y="281" width="38.3333" height="7.66667">
+   <properties>
+    <property name="cel" value="maps/mainMap/mainLocation.tmx"/>
+   </properties>
+  </object>
+ </objectgroup>
+</map>

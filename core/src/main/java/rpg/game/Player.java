@@ -88,8 +88,8 @@ public class Player {
             }
         }
 
-        x = Math.max(0, Math.min(x, MapHandler.MAP_WIDTH_PX  - DRAW_SIZE));
-        y = Math.max(0, Math.min(y, MapHandler.MAP_HEIGHT_PX - DRAW_SIZE));
+        x = Math.max(0, Math.min(x, mapHandler.getMapWidth()  - DRAW_SIZE));
+        y = Math.max(0, Math.min(y, mapHandler.getMapHeight() - DRAW_SIZE));
         updateBounds();
 
         stateTime = isMoving ? stateTime + delta : 0f;
@@ -122,5 +122,9 @@ public class Player {
 
     public void dispose() {
         walkSheet.dispose();
+    }
+
+    public Rectangle getBounds() {
+        return bounds;
     }
 }

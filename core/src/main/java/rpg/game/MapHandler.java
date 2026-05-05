@@ -23,6 +23,9 @@ public class MapHandler {
     public static final float MAP_WIDTH_PX  = MAP_TILES_W * TILE_PX; // 1600
     public static final float MAP_HEIGHT_PX = MAP_TILES_H * TILE_PX; // 1600
 
+    private float currentMapWidth;
+    private float currentMapHeight;
+
     private TiledMap tiledMap;
     private OrthogonalTiledMapRenderer mapRenderer;
     private OrthographicCamera camera;
@@ -35,14 +38,20 @@ public class MapHandler {
     private final float[] polyVerts = new float[8];
     private final Polygon playerPolygonBuf = new Polygon();
 
-    public MapHandler() {
-        tiledMap    = new TmxMapLoader().load("maps/mainMap/mainLocation.tmx");
+    public MapHandler(String mapPath) {
+        tiledMap = new TmxMapLoader().load(mapPath);
         mapRenderer = new OrthogonalTiledMapRenderer(tiledMap, 1f);
+
+        // Pobierz rozmiar bezpośrednio z wczytanego pliku .tmx:
+        int tileW = tiledMap.getProperties().get("tilewidth", Integer.class);
+        int mapW  = tiledMap.getProperties().get("width", Integer.class);
+        int mapH  = tiledMap.getProperties().get("height", Integer.class);
+
+        currentMapWidth = mapW * tileW;
+        currentMapHeight = mapH * tileW;
 
         camera = new OrthographicCamera();
         camera.setToOrtho(false, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
-
-        // ZBLIŻENIE KAMERY (0.8f to 20% bliżej)
         camera.zoom = 0.8f;
         camera.update();
 
@@ -107,8 +116,8 @@ public class MapHandler {
         float halfW = (camera.viewportWidth * camera.zoom) / 2f;
         float halfH = (camera.viewportHeight * camera.zoom) / 2f;
 
-        float cx = Math.max(halfW, Math.min(playerCenterX, MAP_WIDTH_PX  - halfW));
-        float cy = Math.max(halfH, Math.min(playerCenterY, MAP_HEIGHT_PX - halfH));
+        float cx = Math.max(halfW, Math.min(playerCenterX, currentMapWidth  - halfW));
+        float cy = Math.max(halfH, Math.min(playerCenterY, currentMapHeight - halfH));
 
         // FIX MRUGANIA: Zaokrąglamy pozycję kamery do pełnych pikseli!
         camera.position.set(Math.round(cx), Math.round(cy), 0);
@@ -132,4 +141,22 @@ public class MapHandler {
         tiledMap.dispose();
         mapRenderer.dispose();
     }
+
+    public String checkPortals(Rectangle playerBounds) {
+        MapLayer layer = tiledMap.getLayers().get("Portal");
+        if (layer != null) {
+            for (MapObject obj : layer.getObjects()) {
+                if (obj instanceof RectangleMapObject) {
+                    Rectangle r = ((RectangleMapObject) obj).getRectangle();
+                    if (playerBounds.overlaps(r)) {
+                        return obj.getProperties().get("cel", String.class);
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
+    public float getMapWidth() { return currentMapWidth; }
+    public float getMapHeight() { return currentMapHeight; }
 }
