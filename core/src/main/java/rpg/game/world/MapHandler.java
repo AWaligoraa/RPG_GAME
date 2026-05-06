@@ -1,4 +1,4 @@
-package rpg.game;
+package rpg.game.world;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.OrthographicCamera;
