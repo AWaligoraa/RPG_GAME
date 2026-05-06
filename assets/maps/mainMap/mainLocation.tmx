@@ -1037,7 +1037,7 @@
  </layer>
  <objectgroup id="24" name="Portal">
   <properties>
-   <property name="warto" value=""/>
+   <property name="warto" value="interior.tmx"/>
   </properties>
   <object id="145" x="180.25" y="176" width="22.25" height="29.5">
    <properties>
