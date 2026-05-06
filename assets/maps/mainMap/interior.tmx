@@ -9,7 +9,7 @@
  <tileset firstgid="412" name="fancy_mansion_furnitureset" tilewidth="32" tileheight="32" tilecount="195" columns="13">
   <image source="fancy_mansion_furnitureset.png" width="416" height="480"/>
  </tileset>
- <layer id="7" name="pod drzwi" width="10" height="10">
+ <layer id="7" name="BG_pod drzwi" width="10" height="10">
   <data encoding="csv">
 0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,
@@ -23,7 +23,7 @@
 0,0,0,0,0,0,0,0,0,0
 </data>
  </layer>
- <layer id="6" name="obramowka" width="10" height="10">
+ <layer id="6" name="BG_obramowka" width="10" height="10">
   <data encoding="csv">
 0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,
@@ -37,7 +37,7 @@
 0,0,0,0,0,0,0,0,0,0
 </data>
  </layer>
- <layer id="2" name="podloga" width="10" height="10">
+ <layer id="2" name="BG_podloga" width="10" height="10">
   <data encoding="csv">
 0,0,0,0,0,0,0,0,0,0,
 0,131,131,131,131,131,131,131,131,0,
@@ -51,7 +51,7 @@
 0,0,0,0,0,0,3221225547,0,0,0
 </data>
  </layer>
- <layer id="1" name="sciany" width="10" height="10">
+ <layer id="1" name="BG_sciany" width="10" height="10">
   <data encoding="csv">
 19,21,21,21,21,21,21,21,21,2684354579,
 37,0,0,25,0,0,0,0,0,76,
@@ -96,7 +96,7 @@
   <object id="29" x="229.75" y="262.5" width="21.5" height="25.5"/>
   <object id="30" x="165" y="261.5" width="22.25" height="27"/>
  </objectgroup>
- <layer id="3" name="dekoracje" width="10" height="10">
+ <layer id="3" name="BG_dekoracje" width="10" height="10">
   <data encoding="csv">
 0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,
@@ -110,7 +110,7 @@
 0,0,0,0,0,0,0,0,0,0
 </data>
  </layer>
- <layer id="4" name="dekoracja dodatkowa" width="10" height="10">
+ <layer id="4" name="BG-dekoracja dodatkowa" width="10" height="10">
   <data encoding="csv">
 0,0,0,0,0,0,0,0,0,0,
 0,0,250,0,0,252,0,251,0,0,
@@ -124,7 +124,7 @@
 0,0,0,0,0,0,0,0,0,0
 </data>
  </layer>
- <layer id="5" name="stol" width="10" height="10">
+ <layer id="5" name="BG_stol" width="10" height="10">
   <data encoding="csv">
 0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,
