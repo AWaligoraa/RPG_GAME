@@ -139,6 +139,9 @@
 </data>
  </layer>
  <objectgroup id="10" name="Portal">
+  <properties>
+   <property name="cel" value="mainLocation.tmx"/>
+  </properties>
   <object id="31" x="190" y="281" width="38.3333" height="7.66667">
    <properties>
     <property name="cel" value="maps/mainMap/mainLocation.tmx"/>

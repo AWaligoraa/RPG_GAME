@@ -25,26 +25,48 @@ public class GameScreen implements Screen {
 
     @Override
     public void render(float delta) {
-        // Pozwalamy graczowi wrócić do Menu Głównego wciskając klawisz ESC
+        // 1. Wyjście do menu
         if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
             game.setScreen(new MainMenuScreen(game));
             dispose();
             return;
         }
 
-
-        // Ruch gracza
+        // 2. Aktualizacja logiki gracza
         player.update(delta, mapHandler);
+
+        // 3. Obsługa portali (wejście do domku / zmiana mapy)
+        String nextMapPath = mapHandler.checkPortals(player.getBounds());
+        if (nextMapPath != null) {
+            Gdx.app.log("Game", "Przechodzę do: " + nextMapPath);
+            mapHandler.dispose();
+            mapHandler = new MapHandler(nextMapPath);
+
+            // Używamy teleport() zamiast ręcznego ustawiania x i y
+            if (nextMapPath.contains("interior.tmx")) {
+                player.teleport(190, 50); // Pozycja w domku
+            } else if (nextMapPath.contains("mainLocation.tmx")) {
+                player.teleport(180, 1350); // Powrót na zewnątrz
+            }
+        }
+
+        // 4. Aktualizacja kamery
         mapHandler.updateCamera(player.getCenterX(), player.getCenterY());
 
+        // 5. Rysowanie świata
         ScreenUtils.clear(0f, 0f, 0f, 1f);
 
-        mapHandler.render();
-        game.batch.setProjectionMatrix(mapHandler.getCamera().combined);
+        // Rysujemy warstwy tła (pod graczem)
+        mapHandler.renderBackground();
 
+        // Rysujemy gracza
+        game.batch.setProjectionMatrix(mapHandler.getCamera().combined);
         game.batch.begin();
         player.draw(game.batch);
         game.batch.end();
+
+        // Rysujemy warstwy przedniego planu (nad graczem - mosty, dachy)
+        mapHandler.renderForeground();
     }
 
     @Override

@@ -128,4 +128,10 @@ public class Player {
     public Rectangle getBounds() {
         return bounds;
     }
+
+    public void teleport(float newX, float newY) {
+        this.x = newX;
+        this.y = newY;
+        updateBounds();
+    }
 }
