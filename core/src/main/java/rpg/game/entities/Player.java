@@ -36,7 +36,7 @@ public class Player {
     private final Rectangle bounds = new Rectangle();
 
     public Player() {
-        x = 1050;
+        x = 1110;
         y = 250;
         updateBounds();
 
