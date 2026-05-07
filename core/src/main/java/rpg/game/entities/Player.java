@@ -11,7 +11,7 @@ import rpg.game.world.MapHandler;
 
 public class Player {
 
-    private static final int SPRITE_SIZE = 64;
+    private static final int SPRITE_SIZE = 32;
     private static final int DRAW_SIZE   = 32;
 
     private static final float HITBOX_W        = 20f;
