@@ -13,6 +13,7 @@ import com.badlogic.gdx.math.Intersector;
 import com.badlogic.gdx.math.Polygon;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Array;
+import rpg.game.utils.GameConfig;
 
 public class MapHandler {
 
@@ -55,20 +56,24 @@ public class MapHandler {
 
         camera = new OrthographicCamera();
         camera.setToOrtho(false, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
-        camera.zoom = 0.8f;
+        camera.zoom = 0.65f;
         camera.update();
 
         Array<Integer> bgList = new Array<>();
         Array<Integer> fgList = new Array<>();
 
         for (int i = 0; i < tiledMap.getLayers().getCount(); i++) {
-            String name = tiledMap.getLayers().get(i).getName();
+            //String name = tiledMap.getLayers().get(i).getName();
+
+            bgList.add(i);
+
+            /*
             if (name.startsWith("FG_")) {
                 fgList.add(i);
             } else if (name.startsWith("BG_")) {
                 bgList.add(i);
             }
-
+*/
         }
 
         backgroundLayers = toIntArray(bgList);
@@ -92,11 +97,7 @@ public class MapHandler {
     }
 
     private void loadCollisions() {
-        MapLayer layer = tiledMap.getLayers().get("Kolizje");
-        if (layer == null) {
-            Gdx.app.error("MapHandler", "Nie znaleziono warstwy 'Kolizje'!");
-            return;
-        }
+        MapLayer layer = tiledMap.getLayers().get(GameConfig.LAYER_COLLISION);
         for (MapObject obj : layer.getObjects()) {
             if (obj instanceof RectangleMapObject) {
                 Rectangle r = ((RectangleMapObject) obj).getRectangle();
@@ -146,11 +147,33 @@ public class MapHandler {
     }
 
     public void updateCamera(float playerCenterX, float playerCenterY) {
-        float halfW = (camera.viewportWidth * camera.zoom) / 2f;
-        float halfH = (camera.viewportHeight * camera.zoom) / 2f;
+        // Obliczamy faktyczny rozmiar widoku kamery (uwzględniając zoom)
+        float viewportW = camera.viewportWidth * camera.zoom;
+        float viewportH = camera.viewportHeight * camera.zoom;
 
-        float cx = Math.max(halfW, Math.min(playerCenterX, currentMapWidth  - halfW));
-        float cy = Math.max(halfH, Math.min(playerCenterY, currentMapHeight - halfH));
+        float halfW = viewportW / 2f;
+        float halfH = viewportH / 2f;
+
+        float cx;
+        float cy;
+
+        // OŚ X: Czy mapa jest węższa niż ekran?
+        if (currentMapWidth < viewportW) {
+            // Tak -> Ustaw kamerę sztywno na środku mapy
+            cx = currentMapWidth / 2f;
+        } else {
+            // Nie -> Śledź gracza, ale nie wychodź poza krawędzie
+            cx = Math.max(halfW, Math.min(playerCenterX, currentMapWidth - halfW));
+        }
+
+        // OŚ Y: Czy mapa jest niższa niż ekran?
+        if (currentMapHeight < viewportH) {
+            // Tak -> Ustaw kamerę sztywno na środku mapy
+            cy = currentMapHeight / 2f;
+        } else {
+            // Nie -> Śledź gracza, ale nie wychodź poza krawędzie
+            cy = Math.max(halfH, Math.min(playerCenterY, currentMapHeight - halfH));
+        }
 
         // FIX MRUGANIA: Zaokrąglamy pozycję kamery do pełnych pikseli!
         camera.position.set(Math.round(cx), Math.round(cy), 0);
@@ -176,7 +199,7 @@ public class MapHandler {
     }
 
     public String checkPortals(Rectangle playerBounds) {
-        MapLayer layer = tiledMap.getLayers().get("Portal");
+        MapLayer layer = tiledMap.getLayers().get(GameConfig.LAYER_PORTAL);
         if (layer != null) {
             for (MapObject obj : layer.getObjects()) {
                 if (obj instanceof RectangleMapObject) {

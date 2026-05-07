@@ -1,14 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <map version="1.10" tiledversion="1.12.1" orientation="orthogonal" renderorder="right-down" width="50" height="50" tilewidth="32" tileheight="32" infinite="0" nextlayerid="35" nextobjectid="166">
- <tileset firstgid="1" source="PathAndObjects.tsx"/>
- <tileset firstgid="257" source="ObjectsV2.tsx"/>
- <tileset firstgid="1545" source="exterior.tsx"/>
- <tileset firstgid="1769" name="fancy_mansion_furnitureset" tilewidth="32" tileheight="32" tilecount="195" columns="13">
-  <image source="fancy_mansion_furnitureset.png" width="416" height="480"/>
- </tileset>
- <tileset firstgid="1964" name="TX Village Props" tilewidth="32" tileheight="32" tilecount="1024" columns="32">
-  <image source="TX Village Props.png" width="1024" height="1024"/>
- </tileset>
+ <tileset firstgid="1" source="../graphics/tilesets/PathAndObjects.tsx"/>
+ <tileset firstgid="257" source="../graphics/tilesets/ObjectsV2.tsx"/>
+ <tileset firstgid="1545" source="../graphics/tilesets/exterior.tsx"/>
+ <tileset firstgid="1769" source="../graphics/tilesets/fancy_mansion_furnitureset.tsx"/>
+ <tileset firstgid="1964" source="../graphics/tilesets/TX Village Props.tsx"/>
  <layer id="7" name="BG_Woda" width="50" height="50">
   <data encoding="csv">
 500,500,500,500,500,500,500,500,500,500,500,500,500,500,500,500,500,500,500,500,500,500,500,500,500,500,500,500,500,500,500,500,500,500,500,500,500,500,500,500,500,500,500,500,500,500,500,500,500,500,
@@ -1041,11 +1037,11 @@
   </properties>
   <object id="145" x="180.25" y="176" width="22.25" height="29.5">
    <properties>
-    <property name="cel" value="maps/mainMap/interior.tmx"/>
+    <property name="cel" value="maps/interior.tmx"/>
    </properties>
   </object>
  </objectgroup>
- <objectgroup id="13" name="Kolizje" visible="0">
+ <objectgroup id="13" name="Kolizje">
   <object id="2" name="Kolizje" x="330" y="657.333" width="34" height="38.6667"/>
   <object id="3" name="Kolizje" x="318" y="640" width="63.3333" height="62"/>
   <object id="4" name="Kolizje" x="353.333" y="512" width="28" height="124.667"/>

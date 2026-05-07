@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <map version="1.10" tiledversion="1.12.1" orientation="orthogonal" renderorder="right-down" width="10" height="10" tilewidth="32" tileheight="32" infinite="0" nextlayerid="11" nextobjectid="34">
  <tileset firstgid="1" name="fancy_mansion_room_door_tiles" tilewidth="32" tileheight="32" tilecount="216" columns="18">
-  <image source="fancy_mansion_room_door_tiles.png" width="576" height="384"/>
+  <image source="../graphics/tilesets/fancy_mansion_room_door_tiles.png" width="576" height="384"/>
  </tileset>
  <tileset firstgid="217" name="fancy_mansion_furnitureset_withshadow" tilewidth="32" tileheight="32" tilecount="195" columns="13">
-  <image source="fancy_mansion_furnitureset_withshadow.png" width="416" height="480"/>
+  <image source="../graphics/tilesets/fancy_mansion_furnitureset_withshadow.png" width="416" height="480"/>
  </tileset>
  <tileset firstgid="412" name="fancy_mansion_furnitureset" tilewidth="32" tileheight="32" tilecount="195" columns="13">
-  <image source="fancy_mansion_furnitureset.png" width="416" height="480"/>
+  <image source="../graphics/tilesets/fancy_mansion_furnitureset.png" width="416" height="480"/>
  </tileset>
  <layer id="7" name="BG_pod drzwi" width="10" height="10">
   <data encoding="csv">
@@ -144,7 +144,7 @@
   </properties>
   <object id="31" x="190" y="281" width="38.3333" height="7.66667">
    <properties>
-    <property name="cel" value="maps/mainMap/mainLocation.tmx"/>
+    <property name="cel" value="maps/mainLocation.tmx"/>
    </properties>
   </object>
  </objectgroup>

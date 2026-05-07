@@ -7,6 +7,7 @@ import com.badlogic.gdx.utils.ScreenUtils;
 import rpg.game.world.MapHandler;
 import rpg.game.MyGDXGame;
 import rpg.game.entities.Player;
+import rpg.game.utils.GameConfig;
 
 public class GameScreen implements Screen {
 
@@ -17,43 +18,41 @@ public class GameScreen implements Screen {
     public GameScreen(MyGDXGame game) {
         this.game = game;
 
-        // 1. INICJALIZACJA
-        // Wczytujemy mapę i tworzymy postać gracza dokładnie tak, jak to miałeś wcześniej
-        mapHandler = new MapHandler("maps/mainMap/mainLocation.tmx"); // Wczytuje mainLocation.tmx i warstwę 'Kolizje'[cite: 1]
-        player = new Player();         // Ustawia pozycję na 1050, 250 i ładuje animacje[cite: 3]
+        // Wczytujemy mapę i tworzymy postać gracza
+        mapHandler = new MapHandler(GameConfig.MAP_MAIN); // Wczytuje mainLocation.tmx
+        player = new Player();
     }
 
     @Override
     public void render(float delta) {
-        // 1. Wyjście do menu
+        // Wyjście do menu przy esc
         if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
             game.setScreen(new MainMenuScreen(game));
             dispose();
             return;
         }
 
-        // 2. Aktualizacja logiki gracza
+        // Aktualizacja logiki gracza
         player.update(delta, mapHandler);
 
-        // 3. Obsługa portali (wejście do domku / zmiana mapy)
+        // Obsługa portali (wejście do domku / zmiana mapy)
         String nextMapPath = mapHandler.checkPortals(player.getBounds());
         if (nextMapPath != null) {
-            Gdx.app.log("Game", "Przechodzę do: " + nextMapPath);
             mapHandler.dispose();
-            mapHandler = new MapHandler(nextMapPath);
+            mapHandler = new MapHandler(nextMapPath); // np. "maps/interior.tmx"
 
-            // Używamy teleport() zamiast ręcznego ustawiania x i y
-            if (nextMapPath.contains("interior.tmx")) {
-                player.teleport(190, 50); // Pozycja w domku
-            } else if (nextMapPath.contains("mainLocation.tmx")) {
-                player.teleport(180, 1350); // Powrót na zewnątrz
+            // Tu też nie zaszkodzi użyć stałych
+            if (nextMapPath.equals(GameConfig.MAP_INTERIOR)) {
+                player.teleport(190, 50);
+            } else if (nextMapPath.equals(GameConfig.MAP_MAIN)) {
+                player.teleport(180, 1350);
             }
         }
 
-        // 4. Aktualizacja kamery
+        // Aktualizacja kamery
         mapHandler.updateCamera(player.getCenterX(), player.getCenterY());
 
-        // 5. Rysowanie świata
+        // Rysowanie świata
         ScreenUtils.clear(0f, 0f, 0f, 1f);
 
         // Rysujemy warstwy tła (pod graczem)
@@ -65,7 +64,7 @@ public class GameScreen implements Screen {
         player.draw(game.batch);
         game.batch.end();
 
-        // Rysujemy warstwy przedniego planu (nad graczem - mosty, dachy)
+        // Rysujemy warstwy przedniego planu (nad graczem - dachy, przejscia)
         mapHandler.renderForeground();
     }
 
