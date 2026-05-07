@@ -54,9 +54,6 @@ public class GameScreen implements Screen {
                 // 4. Jeśli w Tiled podaliśmy współrzędne, teleportujemy gracza
                 if (sx != null && sy != null) {
                     player.teleport(sx, sy);
-                } else {
-                    // Opcjonalnie: domyślna pozycja, jeśli zapomnisz wpisać spawnX/Y w Tiled
-                    player.teleport(100, 100);
                 }
             }
         }
