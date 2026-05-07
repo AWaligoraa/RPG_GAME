@@ -8,6 +8,7 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Rectangle;
 import rpg.game.world.MapHandler;
+import rpg.game.utils.GameConfig; // Importujemy nasz nowy plik
 
 public class Player {
 
@@ -25,9 +26,9 @@ public class Player {
 
     private float stateTime = 0f;
 
-    public float x;
-    public float y;
-    public float speed = 120f;
+    private float x;
+    private float y;
+    private float speed = 120f;
 
     private enum Direction { UP, DOWN, LEFT, RIGHT }
     private Direction currentDirection = Direction.DOWN;
@@ -36,22 +37,22 @@ public class Player {
     private final Rectangle bounds = new Rectangle();
 
     public Player() {
-        x = 1110;
+        x = 1080;
         y = 250;
         updateBounds();
 
-        walkSheet = new Texture(Gdx.files.internal("player.png"));
+        walkSheet = new Texture(Gdx.files.internal(GameConfig.PLAYER_TEXTURE));
         TextureRegion[][] tmp = TextureRegion.split(walkSheet, SPRITE_SIZE, SPRITE_SIZE);
 
-        walkUp    = createAnimation(tmp[8],  9);
-        walkLeft  = createAnimation(tmp[9],  9);
-        walkDown  = createAnimation(tmp[10], 9);
-        walkRight = createAnimation(tmp[11], 9);
+        walkDown  = createAnimation(tmp[0], 3); // Rząd 0 (pierwszy na samej górze)
+        walkLeft  = createAnimation(tmp[1], 3); // Rząd 1
+        walkRight = createAnimation(tmp[2], 3); // Rząd 2
+        walkUp    = createAnimation(tmp[3], 3); // Rząd 3
 
-        idleUp    = tmp[8][0];
-        idleLeft  = tmp[9][0];
-        idleDown  = tmp[10][0];
-        idleRight = tmp[11][0];
+        idleDown  = tmp[0][0]; // Pojedyncza stojąca klatka (zazwyczaj środkowa lub pierwsza)
+        idleLeft  = tmp[1][0];
+        idleRight = tmp[2][0];
+        idleUp    = tmp[3][0];
     }
 
     private Animation<TextureRegion> createAnimation(TextureRegion[] row, int frames) {
@@ -62,7 +63,6 @@ public class Player {
 
     public void update(float delta, MapHandler mapHandler) {
         isMoving = false;
-
         float dx = 0, dy = 0;
 
         if      (Gdx.input.isKeyPressed(Input.Keys.W)) { dy =  speed * delta; currentDirection = Direction.UP;    isMoving = true; }
@@ -74,19 +74,13 @@ public class Player {
         if (dx != 0) {
             x += dx;
             updateBounds();
-            if (mapHandler.isColliding(bounds)) {
-                x -= dx;
-                updateBounds();
-            }
+            if (mapHandler.isColliding(bounds)) { x -= dx; updateBounds(); }
         }
 
         if (dy != 0) {
             y += dy;
             updateBounds();
-            if (mapHandler.isColliding(bounds)) {
-                y -= dy;
-                updateBounds();
-            }
+            if (mapHandler.isColliding(bounds)) { y -= dy; updateBounds(); }
         }
 
         x = Math.max(0, Math.min(x, mapHandler.getMapWidth()  - DRAW_SIZE));
@@ -108,26 +102,17 @@ public class Player {
             case RIGHT: frame = isMoving ? walkRight.getKeyFrame(stateTime, true) : idleRight; break;
             default:    frame = isMoving ? walkDown.getKeyFrame(stateTime, true)  : idleDown;  break;
         }
-
-        // FIX MRUGANIA: Rysujemy gracza na zaokrąglonych, całkowitych pozycjach pikseli
         batch.draw(frame, Math.round(x), Math.round(y), DRAW_SIZE, DRAW_SIZE);
     }
 
     public float getCenterX() { return x + DRAW_SIZE / 2f; }
     public float getCenterY() { return y + DRAW_SIZE / 2f; }
-
     public float getX()      { return x; }
     public float getY()      { return y; }
     public float getWidth()  { return DRAW_SIZE; }
     public float getHeight() { return DRAW_SIZE; }
-
-    public void dispose() {
-        walkSheet.dispose();
-    }
-
-    public Rectangle getBounds() {
-        return bounds;
-    }
+    public void dispose() { walkSheet.dispose(); }
+    public Rectangle getBounds() { return bounds; }
 
     public void teleport(float newX, float newY) {
         this.x = newX;

@@ -64,4 +64,11 @@
    </object>
   </objectgroup>
  </tile>
+ <tile id="1229">
+  <animation>
+   <frame tileid="1229" duration="150"/>
+   <frame tileid="1230" duration="150"/>
+   <frame tileid="1231" duration="150"/>
+  </animation>
+ </tile>
 </tileset>
