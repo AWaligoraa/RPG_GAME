@@ -37,8 +37,8 @@ public class Player {
     private final Rectangle bounds = new Rectangle();
 
     public Player() {
-        x = 0;
-        y = 0;
+        x = 1080;
+        y = 250;
         updateBounds();
 
         walkSheet = new Texture(Gdx.files.internal(GameConfig.PLAYER_TEXTURE));

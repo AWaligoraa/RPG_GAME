@@ -5,7 +5,7 @@ public class GameConfig {
     public static final String PLAYER_TEXTURE = "graphics/characters/player.png";
 
     // sciezki do map
-    public static final String MAP_MAIN = "maps/villageLocation.tmx";
+    public static final String MAP_MAIN = "maps/mainLocation.tmx";
     public static final String MAP_INTERIOR = "maps/interior.tmx";
 
     // uzywane nazwy warstw

@@ -63,17 +63,13 @@ public class MapHandler {
         Array<Integer> fgList = new Array<>();
 
         for (int i = 0; i < tiledMap.getLayers().getCount(); i++) {
-            //String name = tiledMap.getLayers().get(i).getName();
+            String name = tiledMap.getLayers().get(i).getName();
 
-            bgList.add(i);
-
-            /*
             if (name.startsWith("FG_")) {
                 fgList.add(i);
             } else if (name.startsWith("BG_")) {
                 bgList.add(i);
             }
-*/
         }
 
         backgroundLayers = toIntArray(bgList);
@@ -198,14 +194,15 @@ public class MapHandler {
         mapRenderer.dispose();
     }
 
-    public String checkPortals(Rectangle playerBounds) {
-        MapLayer layer = tiledMap.getLayers().get(GameConfig.LAYER_PORTAL);
+    public MapObject getPortalAt(Rectangle playerBounds) {
+        MapLayer layer = tiledMap.getLayers().get("Portal");
         if (layer != null) {
             for (MapObject obj : layer.getObjects()) {
                 if (obj instanceof RectangleMapObject) {
                     Rectangle r = ((RectangleMapObject) obj).getRectangle();
                     if (playerBounds.overlaps(r)) {
-                        return obj.getProperties().get("cel", String.class);
+                        // Zwracamy cały obiekt, a nie tylko tekst!
+                        return obj;
                     }
                 }
             }

@@ -8,6 +8,7 @@ import rpg.game.world.MapHandler;
 import rpg.game.MyGDXGame;
 import rpg.game.entities.Player;
 import rpg.game.utils.GameConfig;
+import com.badlogic.gdx.maps.MapObject;
 
 public class GameScreen implements Screen {
 
@@ -25,6 +26,8 @@ public class GameScreen implements Screen {
 
     @Override
     public void render(float delta) {
+        MapObject portal = mapHandler.getPortalAt(player.getBounds());
+
         // Wyjście do menu przy esc
         if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
             game.setScreen(new MainMenuScreen(game));
@@ -35,17 +38,26 @@ public class GameScreen implements Screen {
         // Aktualizacja logiki gracza
         player.update(delta, mapHandler);
 
-        // Obsługa portali (wejście do domku / zmiana mapy)
-        String nextMapPath = mapHandler.checkPortals(player.getBounds());
-        if (nextMapPath != null) {
-            mapHandler.dispose();
-            mapHandler = new MapHandler(nextMapPath); // np. "maps/interior.tmx"
+        if (portal != null) {
+            // 2. Pobieramy dane z obiektu w Tiled
+            String nextMap = portal.getProperties().get("cel", String.class);
 
-            // Tu też nie zaszkodzi użyć stałych
-            if (nextMapPath.equals(GameConfig.MAP_INTERIOR)) {
-                player.teleport(190, 50);
-            } else if (nextMapPath.equals(GameConfig.MAP_MAIN)) {
-                player.teleport(180, 1350);
+            // Pobieramy współrzędne (używamy Float, bo Tiled tak przechowuje liczby)
+            Float sx = portal.getProperties().get("spawnX", Float.class);
+            Float sy = portal.getProperties().get("spawnY", Float.class);
+
+            if (nextMap != null) {
+                // 3. Zmieniamy mapę
+                mapHandler.dispose();
+                mapHandler = new MapHandler(nextMap);
+
+                // 4. Jeśli w Tiled podaliśmy współrzędne, teleportujemy gracza
+                if (sx != null && sy != null) {
+                    player.teleport(sx, sy);
+                } else {
+                    // Opcjonalnie: domyślna pozycja, jeśli zapomnisz wpisać spawnX/Y w Tiled
+                    player.teleport(100, 100);
+                }
             }
         }
 
