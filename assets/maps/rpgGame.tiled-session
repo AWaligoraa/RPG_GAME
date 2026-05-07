@@ -1,5 +1,5 @@
 {
-    "activeFile": "interior.tmx",
+    "activeFile": "mainLocation.tmx",
     "expandedProjectPaths": [
         ".",
         "C:/Users/turzy/Desktop/ProjektJava/RPG_GAME/assets/graphics/tilesets"
@@ -9,6 +9,42 @@
         "": {
             "scaleInDock": 1,
             "scaleInEditor": 1
+        },
+        "C:/PROJEKT_JAVA_RPG/assets/graphics/tilesets/Decorations.tsx": {
+            "scaleInDock": 1
+        },
+        "C:/PROJEKT_JAVA_RPG/assets/graphics/tilesets/Flowers.tsx": {
+            "scaleInDock": 1
+        },
+        "C:/PROJEKT_JAVA_RPG/assets/graphics/tilesets/Grass.tsx": {
+            "scaleInDock": 1
+        },
+        "C:/PROJEKT_JAVA_RPG/assets/graphics/tilesets/ObjectsV2.tsx": {
+            "scaleInDock": 1
+        },
+        "C:/PROJEKT_JAVA_RPG/assets/graphics/tilesets/PathAndObjects.tsx": {
+            "scaleInDock": 1
+        },
+        "C:/PROJEKT_JAVA_RPG/assets/graphics/tilesets/Paths.tsx": {
+            "scaleInDock": 1
+        },
+        "C:/PROJEKT_JAVA_RPG/assets/graphics/tilesets/TX Village Props.tsx": {
+            "scaleInDock": 1
+        },
+        "C:/PROJEKT_JAVA_RPG/assets/graphics/tilesets/Water.tsx": {
+            "scaleInDock": 1
+        },
+        "C:/PROJEKT_JAVA_RPG/assets/graphics/tilesets/exit.tsx": {
+            "scaleInDock": 1
+        },
+        "C:/PROJEKT_JAVA_RPG/assets/graphics/tilesets/exterior.tsx": {
+            "scaleInDock": 1
+        },
+        "C:/PROJEKT_JAVA_RPG/assets/graphics/tilesets/fancy_mansion_furnitureset.tsx": {
+            "scaleInDock": 1
+        },
+        "C:/PROJEKT_JAVA_RPG/assets/graphics/tilesets/torch.tsx": {
+            "scaleInDock": 1
         },
         "C:/Users/turzy/Desktop/ProjektJava/RPG_GAME/assets/graphics/tilesets/Decorations.tsx": {
             "scaleInDock": 1,
@@ -109,14 +145,14 @@
         },
         "interior.tmx": {
             "expandedObjectLayers": [
-                9,
-                10
+                10,
+                9
             ],
-            "scale": 1.6268749999999998,
-            "selectedLayer": 8,
+            "scale": 2,
+            "selectedLayer": 6,
             "viewCenter": {
-                "x": 208.9896273530542,
-                "y": 284.9020361121782
+                "x": 168.25,
+                "y": 203.5
             }
         },
         "interior.tmx#fancy_mansion_furnitureset": {
@@ -135,11 +171,11 @@
             "expandedObjectLayers": [
                 24
             ],
-            "scale": 4,
-            "selectedLayer": 17,
+            "scale": 0.5,
+            "selectedLayer": 18,
             "viewCenter": {
-                "x": 184.5,
-                "y": 229.125
+                "x": 635,
+                "y": 364
             }
         },
         "mainLocation.tmx#TX Village Props": {
@@ -163,11 +199,11 @@
             "expandedObjectLayers": [
                 10
             ],
-            "scale": 8,
+            "scale": 0.5,
             "selectedLayer": 7,
             "viewCenter": {
-                "x": 1344.125,
-                "y": 1584.0625
+                "x": 579,
+                "y": 914
             }
         },
         "villageLocation.tmx#Decorations": {
@@ -194,19 +230,17 @@
     "last.imagePath": "C:/Users/turzy/Desktop/ProjektJava/RPG_GAME/assets/graphics/tilesets",
     "openFiles": [
         "villageLocation.tmx",
-        "mainLocation.tmx",
-        "C:/Users/turzy/Desktop/ProjektJava/RPG_GAME/assets/graphics/tilesets/exit.tsx",
         "interior.tmx",
-        "C:/Users/turzy/Desktop/ProjektJava/RPG_GAME/assets/graphics/tilesets/ObjectsV2.tsx"
+        "mainLocation.tmx"
     ],
     "project": "rpgGame.tiled-project",
     "property.type": "int",
     "recentFiles": [
         "villageLocation.tmx",
+        "interior.tmx",
         "mainLocation.tmx",
         "C:/Users/turzy/Desktop/ProjektJava/RPG_GAME/assets/graphics/tilesets/exit.tsx",
         "C:/Users/turzy/Desktop/ProjektJava/RPG_GAME/assets/graphics/tilesets/ObjectsV2.tsx",
-        "interior.tmx",
         "C:/Users/turzy/Desktop/ProjektJava/RPG_GAME/assets/graphics/tilesets/WallUp.tsx",
         "C:/Users/turzy/Desktop/ProjektJava/RPG_GAME/assets/graphics/tilesets/Waterfall.tsx",
         "C:/Users/turzy/Desktop/ProjektJava/RPG_GAME/assets/graphics/tilesets/exterior.tsx",

@@ -110,7 +110,7 @@
 0,0,0,0,0,0,0,0,0,0
 </data>
  </layer>
- <layer id="4" name="BG-dekoracja dodatkowa" width="10" height="10">
+ <layer id="4" name="BG_dekoracja dodatkowa" width="10" height="10">
   <data encoding="csv">
 0,0,0,0,0,0,0,0,0,0,
 0,0,250,0,0,252,0,251,0,0,
