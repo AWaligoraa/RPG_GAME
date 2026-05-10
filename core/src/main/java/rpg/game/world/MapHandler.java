@@ -210,6 +210,24 @@ public class MapHandler {
         return null;
     }
 
+    public String getSignText(Rectangle interactionArea) {
+        MapLayer layer = tiledMap.getLayers().get("Znaki");
+        if (layer == null) {
+            return null;
+        }
+
+        for (MapObject obj : layer.getObjects()) {
+            if (obj instanceof RectangleMapObject) {
+                Rectangle r = ((RectangleMapObject) obj).getRectangle();
+                String txt = obj.getProperties().get("tekst", String.class);
+                if (interactionArea.overlaps(r)) {
+                    return txt;
+                }
+            }
+        }
+        return null;
+    }
+
     public float getMapWidth() { return currentMapWidth; }
     public float getMapHeight() { return currentMapHeight; }
 }

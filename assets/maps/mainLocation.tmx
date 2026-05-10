@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.1" orientation="orthogonal" renderorder="right-down" width="50" height="50" tilewidth="32" tileheight="32" infinite="0" nextlayerid="40" nextobjectid="452">
+<map version="1.10" tiledversion="1.12.1" orientation="orthogonal" renderorder="right-down" width="50" height="50" tilewidth="32" tileheight="32" infinite="0" nextlayerid="42" nextobjectid="489">
  <tileset firstgid="1" source="../graphics/tilesets/PathAndObjects.tsx"/>
  <tileset firstgid="257" source="../graphics/tilesets/ObjectsV2.tsx"/>
  <tileset firstgid="1545" source="../graphics/tilesets/exterior.tsx"/>
@@ -465,7 +465,7 @@
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1485,0,0,0,0,0,29,30,31,32,0,1485,0,7636,7637,867,1039,1206,1205,1207,868,1485,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,7463,0,138,139,138,139,165,1291,45,46,47,48,0,0,0,7644,7645,867,7450,1317,0,1319,868,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,154,155,154,155,165,1291,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1509,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,7625,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,7625,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,7633,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,7638,0,0,0,
 0,0,772,0,0,0,0,0,0,0,0,0,0,0,0,0,0,772,0,0,0,0,0,0,0,0,0,1871,1871,0,0,0,0,0,0,0,0,0,0,0,169,169,0,7446,7447,0,7646,0,0,0,
@@ -983,7 +983,7 @@
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 </data>
  </layer>
- <objectgroup id="24" name="Portal">
+ <objectgroup id="24" name="Portal" visible="0">
   <properties>
    <property name="warto" value="interior.tmx"/>
   </properties>
@@ -1002,7 +1002,44 @@
    </properties>
   </object>
  </objectgroup>
- <objectgroup id="13" name="Kolizje">
+ <objectgroup id="41" name="Znaki">
+  <properties>
+   <property name="tekst" value="jebac disa"/>
+  </properties>
+  <object id="477" x="1063.64" y="1016.18" width="16.1818" height="18.9091">
+   <properties>
+    <property name="tekst">      Zamek 
+&lt;-- Droga do portu </property>
+   </properties>
+  </object>
+  <object id="482" x="1063.5" y="1400.5" width="17" height="19">
+   <properties>
+    <property name="tekst">      Zamek
+&lt;-- Droga do portu</property>
+   </properties>
+  </object>
+  <object id="483" x="740.333" y="642" width="20.6667" height="9.33333">
+   <properties>
+    <property name="tekst" value="&lt;-- Dom XYZ"/>
+   </properties>
+  </object>
+  <object id="485" x="135.5" y="204.5" width="29.25" height="25.25">
+   <properties>
+    <property name="tekst" value="Dom XYZ"/>
+   </properties>
+  </object>
+  <object id="486" x="231" y="269" width="22.6667" height="19.3333">
+   <properties>
+    <property name="tekst" value="Pole uprawne --&gt;"/>
+   </properties>
+  </object>
+  <object id="487" x="1255.67" y="43.6667" width="17.6667" height="20.6667">
+   <properties>
+    <property name="tekst" value="(nazwa miejscowosci XYZ)"/>
+   </properties>
+  </object>
+ </objectgroup>
+ <objectgroup id="13" name="Kolizje" visible="0">
   <object id="2" name="Kolizje" x="330" y="657.333" width="34" height="38.6667"/>
   <object id="3" name="Kolizje" x="318" y="640" width="63.3333" height="62"/>
   <object id="4" name="Kolizje" x="353.333" y="512" width="28" height="124.667"/>
@@ -1348,5 +1385,24 @@
   <object id="447" x="-0.666667" y="636.667" width="246.667" height="66"/>
   <object id="449" x="259.25" y="335.25" width="9.5" height="81.25"/>
   <object id="450" x="269" y="399.75" width="65.25" height="15.5"/>
+  <object id="452" x="237" y="274" width="5.33333" height="14.3333"/>
+  <object id="453" x="233.333" y="267.333" width="17.3333" height="11.3333"/>
+  <object id="454" x="742" y="641.667" width="19.3333" height="10.6667"/>
+  <object id="455" x="749" y="652.333" width="6" height="9.33333"/>
+  <object id="456" x="1063.5" y="1013.5" width="18" height="13"/>
+  <object id="457" x="1062" y="1025.5" width="17.5" height="10"/>
+  <object id="458" x="1068.5" y="1035.5" width="5.5" height="8.5"/>
+  <object id="459" x="1061.33" y="1408.67" width="18.6667" height="9.66667"/>
+  <object id="460" x="1065" y="1398" width="17.3333" height="10.6667"/>
+  <object id="461" x="1069.67" y="1419" width="4.33333" height="11"/>
+  <object id="462" x="1538.5" y="1247.5" width="28.5" height="32"/>
+  <object id="463" x="1415.5" y="737.5" width="15" height="10"/>
+  <object id="464" x="1411.5" y="745" width="25" height="22.5"/>
+  <object id="465" x="1473.5" y="729.5" width="30" height="35"/>
+  <object id="466" x="1482.5" y="719" width="17" height="11.5"/>
+  <object id="467" x="1379.5" y="741.5" width="24" height="23.5"/>
+  <object id="468" x="1388" y="736" width="13" height="8"/>
+  <object id="469" x="1255.5" y="45.75" width="17.5" height="8.5"/>
+  <object id="470" x="1261.5" y="53.5" width="4.75" height="10"/>
  </objectgroup>
 </map>
