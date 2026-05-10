@@ -28,7 +28,7 @@ public class Player {
 
     private float x;
     private float y;
-    private float speed = 120f;
+    private float speed = 360f;
 
     private enum Direction { UP, DOWN, LEFT, RIGHT }
     private Direction currentDirection = Direction.DOWN;

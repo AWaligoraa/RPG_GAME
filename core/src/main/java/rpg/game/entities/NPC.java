@@ -9,13 +9,15 @@ public class NPC {
     private float x, y;
     private String message;
     private Rectangle bounds;
+    private String type;
 
-    public NPC(TextureRegion frame, float x, float y, String message) {
+    public NPC(TextureRegion frame, float x, float y, String message, String type) {
         this.frame = frame;
         this.x = x;
         this.y = y;
         this.message = message;
-        this.bounds = new Rectangle(x, y, 32, 32); //
+        this.type = type;
+        this.bounds = new Rectangle(x, y, 32, 32);
     }
 
     public void draw(SpriteBatch batch) {
@@ -24,4 +26,5 @@ public class NPC {
 
     public String getMessage() { return message; }
     public Rectangle getBounds() { return bounds; }
+    public String getType() { return type; }
 }
