@@ -2,6 +2,8 @@ package rpg.game.world;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.OrthographicCamera;
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.maps.MapLayer;
 import com.badlogic.gdx.maps.MapObject;
 import com.badlogic.gdx.maps.objects.PolygonMapObject;
@@ -37,6 +39,9 @@ public class MapHandler {
     // Listy na różne typy kolizji
     private final Array<Rectangle> collisionRects = new Array<>();
     private final Array<Polygon> collisionPolygons = new Array<>();
+
+    private Texture npcSheet;
+    private final com.badlogic.gdx.utils.Array<rpg.game.entities.NPC> npcs = new com.badlogic.gdx.utils.Array<>();
 
     // Buforowany polygon gracza i tablica jego wierzchołków
     private final float[] polyVerts = new float[8];
@@ -76,6 +81,33 @@ public class MapHandler {
         foregroundLayers = toIntArray(fgList);
 
         loadCollisions();
+
+        npcSheet = new Texture("graphics/characters/Male3.png");
+        TextureRegion[][] regions = TextureRegion.split(npcSheet, 32, 48);
+
+        MapLayer npcLayer = tiledMap.getLayers().get("NPC");
+        if (npcLayer != null) {
+            for (MapObject obj : npcLayer.getObjects()) {
+                if (obj instanceof RectangleMapObject) {
+                    Rectangle r = ((RectangleMapObject) obj).getRectangle();
+                    String msg = obj.getProperties().get("wiadomosc", String.class);
+                    String typ = obj.getProperties().get("npc_typ", String.class);
+
+                    TextureRegion look;
+                    if ("dziadek".equals(typ)) {
+                        look = regions[10][0];
+                    }
+                    else if ("sprzedawca".equals(typ)) {
+                        look = regions[1][0];
+                    }
+                    else {
+                        look = regions[0][0]; // Domyślny pierwszy NPC
+                    }
+
+                    npcs.add(new rpg.game.entities.NPC(look, r.x, r.y, msg));
+                }
+            }
+        }
     }
 
     private int[] toIntArray(Array<Integer> list) {
@@ -192,6 +224,7 @@ public class MapHandler {
     public void dispose() {
         tiledMap.dispose();
         mapRenderer.dispose();
+        if (npcSheet != null) npcSheet.dispose();
     }
 
     public MapObject getPortalAt(Rectangle playerBounds) {
@@ -230,4 +263,19 @@ public class MapHandler {
 
     public float getMapWidth() { return currentMapWidth; }
     public float getMapHeight() { return currentMapHeight; }
+
+    public void drawNPCs(com.badlogic.gdx.graphics.g2d.SpriteBatch batch) {
+        for (rpg.game.entities.NPC npc : npcs) {
+            npc.draw(batch);
+        }
+    }
+
+    public String getNPCText(Rectangle interactionArea) {
+        for (rpg.game.entities.NPC npc : npcs) {
+            if (interactionArea.overlaps(npc.getBounds())) {
+                return npc.getMessage();
+            }
+        }
+        return null;
+    }
 }

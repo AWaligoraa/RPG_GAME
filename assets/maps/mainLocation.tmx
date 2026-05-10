@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.1" orientation="orthogonal" renderorder="right-down" width="50" height="50" tilewidth="32" tileheight="32" infinite="0" nextlayerid="42" nextobjectid="489">
+<map version="1.10" tiledversion="1.12.1" orientation="orthogonal" renderorder="right-down" width="50" height="50" tilewidth="32" tileheight="32" infinite="0" nextlayerid="44" nextobjectid="492">
  <tileset firstgid="1" source="../graphics/tilesets/PathAndObjects.tsx"/>
  <tileset firstgid="257" source="../graphics/tilesets/ObjectsV2.tsx"/>
  <tileset firstgid="1545" source="../graphics/tilesets/exterior.tsx"/>
@@ -1002,7 +1002,7 @@
    </properties>
   </object>
  </objectgroup>
- <objectgroup id="41" name="Znaki">
+ <objectgroup id="41" name="Znaki" visible="0">
   <properties>
    <property name="tekst" value="jebac disa"/>
   </properties>
@@ -1404,5 +1404,13 @@
   <object id="468" x="1388" y="736" width="13" height="8"/>
   <object id="469" x="1255.5" y="45.75" width="17.5" height="8.5"/>
   <object id="470" x="1261.5" y="53.5" width="4.75" height="10"/>
+ </objectgroup>
+ <objectgroup id="43" name="NPC">
+  <object id="489" x="1375" y="553.5" width="33.5" height="72.5">
+   <properties>
+    <property name="npc_typ" value="sprzedawca"/>
+    <property name="wiadomosc" value="Czy chcialbys cos kupic?"/>
+   </properties>
+  </object>
  </objectgroup>
 </map>

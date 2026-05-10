@@ -3,11 +3,13 @@ package rpg.game.screens;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Screen;
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.NinePatch;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.scenes.scene2d.utils.NinePatchDrawable;
+import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.ScreenUtils;
 import rpg.game.world.MapHandler;
 import rpg.game.MyGDXGame;
@@ -22,8 +24,11 @@ public class GameScreen implements Screen {
     private Player player;
     private String currentMessage = null;
     private boolean showMessage = false;
-    private NinePatchDrawable dialogBoxDrawer; // To dodajemy
+    private NinePatchDrawable dialogBoxDrawer;
+    private NinePatchDrawable npcBoxDrawer;
     private BitmapFont font;
+    private BitmapFont npcFont;
+    private boolean isNPCMessage = false;
     private Texture rawDialogTexture;
     private com.badlogic.gdx.graphics.g2d.GlyphLayout layout;
 
@@ -35,6 +40,12 @@ public class GameScreen implements Screen {
         dialogBoxDrawer = new NinePatchDrawable(ninePatch);
         font = new BitmapFont();
         font.getData().setScale(1.8f);
+
+        Texture npcTex = new Texture("graphics/ui/textboxwood.png");
+        npcBoxDrawer = new NinePatchDrawable(new NinePatch(npcTex, 15, 15, 15, 15));
+        npcFont = new BitmapFont();
+        npcFont.getData().setScale(1.1f);
+
         layout = new com.badlogic.gdx.graphics.g2d.GlyphLayout();
         font.setColor(com.badlogic.gdx.graphics.Color.WHITE);
 
@@ -61,19 +72,22 @@ public class GameScreen implements Screen {
             if (showMessage) {
                 showMessage = false;
             } else {
-                Rectangle pb = player.getBounds();
-                float zapas = 30f;
-                Rectangle interactionArea = new Rectangle(
-                    pb.x - zapas,
-                    pb.y - zapas,
-                    pb.width + (zapas * 2),
-                    pb.height + (zapas * 2)
-                );
-                currentMessage = mapHandler.getSignText(interactionArea);
-                System.out.println("TEKST: " + currentMessage);
+                Rectangle interactionArea = new Rectangle(player.getBounds().x - 30, player.getBounds().y - 30, 76, 76);
 
-                if (currentMessage != null) {
+                // Najpierw sprawdzamy tabliczki
+                String text = mapHandler.getSignText(interactionArea);
+                if (text != null) {
+                    currentMessage = text;
+                    isNPCMessage = false; // To tabliczka
                     showMessage = true;
+                } else {
+                    // Jeśli nie tabliczka, sprawdzamy NPC
+                    text = mapHandler.getNPCText(interactionArea);
+                    if (text != null) {
+                        currentMessage = text;
+                        isNPCMessage = true; // To NPC
+                        showMessage = true;
+                    }
                 }
             }
         }
@@ -109,6 +123,7 @@ public class GameScreen implements Screen {
 
         game.batch.setProjectionMatrix(mapHandler.getCamera().combined);
         game.batch.begin();
+        mapHandler.drawNPCs(game.batch);
         player.draw(game.batch);
         game.batch.end();
         mapHandler.renderForeground();
@@ -117,22 +132,23 @@ public class GameScreen implements Screen {
             game.batch.getProjectionMatrix().setToOrtho2D(0, 0, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
             game.batch.begin();
 
-            float screenWidth = Gdx.graphics.getWidth();
-            float screenHeight = Gdx.graphics.getHeight();
+            // Wybieramy zestaw na podstawie flagi
+            NinePatchDrawable currentDrawer = isNPCMessage ? npcBoxDrawer : dialogBoxDrawer;
+            BitmapFont currentFont = isNPCMessage ? npcFont : font;
 
-            float boxWidth = 500;
-            float boxHeight = 350;
+            // Rozmiary - dla NPC możemy zrobić mniejsze okno
+            float boxWidth = isNPCMessage ? 450 : 600;
+            float boxHeight = isNPCMessage ? 120 : 180;
 
-            float x = screenWidth / 2f - boxWidth / 2f;
-            float y = screenHeight / 2f - boxHeight / 2f;
+            float x = (Gdx.graphics.getWidth() - boxWidth) / 2f;
+            float y = 80;
 
-            dialogBoxDrawer.draw(game.batch, x, y, boxWidth, boxHeight);
-            font.setColor(com.badlogic.gdx.graphics.Color.WHITE);
-            layout.setText(font, currentMessage, com.badlogic.gdx.graphics.Color.WHITE, boxWidth, com.badlogic.gdx.utils.Align.center, true);
-            float textX = x;
-            float textY = y + (boxHeight / 2f) + (layout.height / 2f);
+            // Rysujemy wybrane tło
+            currentDrawer.draw(game.batch, x, y, boxWidth, boxHeight);
 
-            font.draw(game.batch, layout, textX, textY);
+            // Ustawiamy tekst z wybranym fontem
+            layout.setText(currentFont, currentMessage, Color.WHITE, boxWidth - 40, Align.center, true);
+            currentFont.draw(game.batch, layout, x + 20, y + (boxHeight/2f) + (layout.height/2f));
 
             game.batch.end();
         }
