@@ -31,6 +31,8 @@ public class GameScreen implements Screen {
     private boolean isNPCMessage = false;
     private Texture rawDialogTexture;
     private com.badlogic.gdx.graphics.g2d.GlyphLayout layout;
+    private boolean questStarted = false; // Czy gracz rozmawiał z dziadkiem?
+    private boolean hasSword = false;    // Czy gracz podniósł miecz?
 
     public GameScreen(MyGDXGame game) {
         this.game = game;
@@ -74,28 +76,61 @@ public class GameScreen implements Screen {
             } else {
                 Rectangle interactionArea = new Rectangle(player.getBounds().x - 30, player.getBounds().y - 30, 76, 76);
 
-                // Najpierw sprawdzamy tabliczki
-                String text = mapHandler.getSignText(interactionArea);
-                if (text != null) {
-                    currentMessage = text;
-                    isNPCMessage = false; // To tabliczka
+                // 1. NAJPIERW: Próba podniesienia miecza (jeśli quest trwa i nie mamy go jeszcze)
+                if (questStarted && !hasSword) {
+                    if (mapHandler.pickUpItem(interactionArea, "miecz")) {
+                        hasSword = true;
+                        currentMessage = "Znalazles Stary Miecz! Teraz mozesz ruszac w dalsza droge.";
+                        isNPCMessage = false;
+                        showMessage = true;
+                        return; // Znaleziono przedmiot, kończymy obsługę tego kliknięcia
+                    }
+                }
+
+                // 2. POTEM: Sprawdzamy znaki/tabliczki
+                String signText = mapHandler.getSignText(interactionArea);
+                if (signText != null) {
+                    currentMessage = signText;
+                    isNPCMessage = false;
                     showMessage = true;
                 } else {
-                    // Jeśli nie tabliczka, sprawdzamy NPC
-                    text = mapHandler.getNPCText(interactionArea);
-                    if (text != null) {
-                        currentMessage = text;
-                        isNPCMessage = true; // To NPC
+                    // 3. NA KOŃCU: Sprawdzamy NPC (pobieramy cały obiekt)
+                    rpg.game.entities.NPC npc = mapHandler.getNPCAt(interactionArea);
+
+                    if (npc != null) {
+                        isNPCMessage = true;
                         showMessage = true;
+
+                        // Rozróżniamy zachowanie na podstawie typu zapisanego w Tiled
+                        if ("dziadek".equals(npc.getType())) {
+                            if (!questStarted) {
+                                currentMessage = "W lesie zgubilem Stary Miecz... znajdz go, a bedzie Twoj! Ja juz jestem za stary na walke...";
+                                questStarted = true;
+                            } else if (!hasSword) {
+                                currentMessage = "Nadal go nie znalazles? Szukaj w lesie na zachodzie!";
+                            } else {
+                                currentMessage = "Widze, ze masz moj miecz. Uwazaj na siebie!";
+                            }
+                        }
+                        else if ("sprzedawca".equals(npc.getType())) {
+                            currentMessage = "Witaj w moim sklepie! Na razie nic nie mam, ale wroc pozniej.";
+                        }
+                        else {
+                            // Pozostali NPC po prostu mówią to, co mają wpisane w Tiled
+                            currentMessage = npc.getMessage();
+                        }
                     }
                 }
             }
         }
-
         if (portal != null) {
             // 2. Pobieramy dane z obiektu w Tiled
             String nextMap = portal.getProperties().get("cel", String.class);
-
+            if ("maps/villageLocation.tmx".equals(nextMap) && !hasSword) {
+                currentMessage = "Nie mozesz isc dalej bez broni! W lesie grasuja potwory.";
+                isNPCMessage = false;
+                showMessage = true;}
+            else{
             // Pobieramy współrzędne (używamy Float, bo Tiled tak przechowuje liczby)
             Float sx = portal.getProperties().get("spawnX", Float.class);
             Float sy = portal.getProperties().get("spawnY", Float.class);
@@ -109,7 +144,7 @@ public class GameScreen implements Screen {
                 if (sx != null && sy != null) {
                     player.teleport(sx, sy);
                 }
-            }
+            }}
         }
 
         // Aktualizacja kamery
@@ -138,7 +173,7 @@ public class GameScreen implements Screen {
 
             // Rozmiary - dla NPC możemy zrobić mniejsze okno
             float boxWidth = isNPCMessage ? 450 : 600;
-            float boxHeight = isNPCMessage ? 120 : 180;
+            float boxHeight = isNPCMessage ? 120 : 350;
 
             float x = (Gdx.graphics.getWidth() - boxWidth) / 2f;
             float y = 80;

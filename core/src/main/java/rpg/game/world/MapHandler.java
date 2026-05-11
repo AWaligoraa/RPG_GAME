@@ -104,7 +104,7 @@ public class MapHandler {
                         look = regions[0][0]; // Domyślny pierwszy NPC
                     }
 
-                    npcs.add(new rpg.game.entities.NPC(look, r.x, r.y, msg));
+                    npcs.add(new rpg.game.entities.NPC(look, r.x, r.y, msg, typ));
                 }
             }
         }
@@ -274,6 +274,31 @@ public class MapHandler {
         for (rpg.game.entities.NPC npc : npcs) {
             if (interactionArea.overlaps(npc.getBounds())) {
                 return npc.getMessage();
+            }
+        }
+        return null;
+    }
+
+    public boolean pickUpItem(Rectangle playerBounds, String itemName) {
+        MapLayer layer = tiledMap.getLayers().get("Przedmioty");
+        if (layer != null) {
+            for (MapObject obj : layer.getObjects()) {
+                if (obj.getName() != null && obj.getName().equals(itemName)) {
+                    Rectangle r = ((RectangleMapObject) obj).getRectangle();
+                    if (playerBounds.overlaps(r)) {
+                        layer.getObjects().remove(obj); // Usuwamy miecz z mapy po podniesieniu
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    public rpg.game.entities.NPC getNPCAt(Rectangle interactionArea) {
+        for (rpg.game.entities.NPC npc : npcs) {
+            if (interactionArea.overlaps(npc.getBounds())) {
+                return npc;
             }
         }
         return null;
