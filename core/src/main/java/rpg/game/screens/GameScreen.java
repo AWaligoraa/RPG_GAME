@@ -33,6 +33,7 @@ public class GameScreen implements Screen {
     private com.badlogic.gdx.graphics.g2d.GlyphLayout layout;
     private boolean questStarted = false; // Czy gracz rozmawiał z dziadkiem?
     private boolean hasSword = false;    // Czy gracz podniósł miecz?
+    private rpg.game.entities.NPC activeNPC = null;
 
     public GameScreen(MyGDXGame game) {
         this.game = game;
@@ -43,10 +44,11 @@ public class GameScreen implements Screen {
         font = new BitmapFont();
         font.getData().setScale(1.8f);
 
-        Texture npcTex = new Texture("graphics/ui/textboxwood.png");
+        Texture npcTex = new Texture("graphics/ui/—Pngtree—pixel speech bubble_8533530.png");
         npcBoxDrawer = new NinePatchDrawable(new NinePatch(npcTex, 15, 15, 15, 15));
         npcFont = new BitmapFont();
         npcFont.getData().setScale(1.1f);
+        npcFont.setColor(com.badlogic.gdx.graphics.Color.BLACK);
 
         layout = new com.badlogic.gdx.graphics.g2d.GlyphLayout();
         font.setColor(com.badlogic.gdx.graphics.Color.WHITE);
@@ -73,6 +75,7 @@ public class GameScreen implements Screen {
         if (Gdx.input.isKeyJustPressed(Input.Keys.E)) {
             if (showMessage) {
                 showMessage = false;
+                activeNPC = null;
             } else {
                 Rectangle interactionArea = new Rectangle(player.getBounds().x - 30, player.getBounds().y - 30, 76, 76);
 
@@ -98,22 +101,23 @@ public class GameScreen implements Screen {
                     rpg.game.entities.NPC npc = mapHandler.getNPCAt(interactionArea);
 
                     if (npc != null) {
+                        activeNPC = npc;
                         isNPCMessage = true;
                         showMessage = true;
 
                         // Rozróżniamy zachowanie na podstawie typu zapisanego w Tiled
                         if ("dziadek".equals(npc.getType())) {
                             if (!questStarted) {
-                                currentMessage = "W lesie zgubilem Stary Miecz... znajdz go, a bedzie Twoj! Ja juz jestem za stary na walke...";
+                                currentMessage = "W lesie zgubilem Stary Miecz... \nznajdz go, a bedzie Twoj! \nJa juz jestem za stary na walke...";
                                 questStarted = true;
                             } else if (!hasSword) {
-                                currentMessage = "Nadal go nie znalazles? Szukaj w lesie na zachodzie!";
+                                currentMessage = "Nadal go nie znalazles? \nSzukaj w lesie na zachodzie!";
                             } else {
-                                currentMessage = "Widze, ze masz moj miecz. Uwazaj na siebie!";
+                                currentMessage = "Widze, ze masz moj miecz.\n Uwazaj na siebie!";
                             }
                         }
                         else if ("sprzedawca".equals(npc.getType())) {
-                            currentMessage = "Witaj w moim sklepie! Na razie nic nie mam, ale wroc pozniej.";
+                            currentMessage = "Witaj w moim sklepie!\n Na razie nic nie mam,\n ale wroc pozniej.";
                         }
                         else {
                             // Pozostali NPC po prostu mówią to, co mają wpisane w Tiled
@@ -167,22 +171,42 @@ public class GameScreen implements Screen {
             game.batch.getProjectionMatrix().setToOrtho2D(0, 0, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
             game.batch.begin();
 
-            // Wybieramy zestaw na podstawie flagi
             NinePatchDrawable currentDrawer = isNPCMessage ? npcBoxDrawer : dialogBoxDrawer;
             BitmapFont currentFont = isNPCMessage ? npcFont : font;
 
-            // Rozmiary - dla NPC możemy zrobić mniejsze okno
-            float boxWidth = isNPCMessage ? 450 : 600;
-            float boxHeight = isNPCMessage ? 120 : 350;
+            float boxWidth = isNPCMessage ? 350 : 600;
+            float paddingY = isNPCMessage ? 170f : 250f;
 
-            float x = (Gdx.graphics.getWidth() - boxWidth) / 2f;
-            float y = 80;
+            layout.setText(currentFont, currentMessage, currentFont.getColor(), boxWidth - 40, Align.center, true);
+            float boxHeight = layout.height + paddingY;
+
+            if (isNPCMessage && boxHeight < 130f) boxHeight = 130f;
+            float x,y;
+            if (isNPCMessage && activeNPC != null) {
+                // 1. Pobieramy pozycję ze świata gry (góra głowy NPC)
+                com.badlogic.gdx.math.Vector3 screenPos = new com.badlogic.gdx.math.Vector3(
+                    activeNPC.getBounds().x + (activeNPC.getBounds().width / 2), // Środek X
+                    activeNPC.getBounds().y + activeNPC.getBounds().height,      // Góra Y
+                    0
+                );
+
+                // 2. Projektujemy współrzędne świata na piksele ekranu
+                mapHandler.getCamera().project(screenPos);
+
+                // 3. Ustawiamy dymek (x centrujemy, y dajemy nieco wyżej)
+                x = screenPos.x - (boxWidth / 2f);
+                y = screenPos.y + 10; // 10 pikseli nad głową
+            } else {
+                // Dla tabliczek zostawiamy stałą pozycję na dole ekranu
+                x = (Gdx.graphics.getWidth() - boxWidth) / 2f;
+                y = 80;
+            }
 
             // Rysujemy wybrane tło
             currentDrawer.draw(game.batch, x, y, boxWidth, boxHeight);
 
             // Ustawiamy tekst z wybranym fontem
-            layout.setText(currentFont, currentMessage, Color.WHITE, boxWidth - 40, Align.center, true);
+            layout.setText(currentFont, currentMessage, currentFont.getColor(), boxWidth - 40, Align.center, true);
             currentFont.draw(game.batch, layout, x + 20, y + (boxHeight/2f) + (layout.height/2f));
 
             game.batch.end();
