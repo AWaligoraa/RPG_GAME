@@ -119,4 +119,10 @@ public class Player {
         this.y = newY;
         updateBounds();
     }
+
+    private int gold = 67; // Twoje 500 na start
+    public int getGold() {
+        return gold;
+    }
+
 }

@@ -16,9 +16,10 @@ import rpg.game.MyGDXGame;
 import rpg.game.entities.Player;
 import rpg.game.utils.GameConfig;
 import com.badlogic.gdx.maps.MapObject;
+import rpg.game.ui.Hud;
 
 public class GameScreen implements Screen {
-
+    private Hud hud;
     private final MyGDXGame game;
     private MapHandler mapHandler;
     private Player player;
@@ -56,6 +57,8 @@ public class GameScreen implements Screen {
         // Wczytujemy mapę i tworzymy postać gracza
         mapHandler = new MapHandler(GameConfig.MAP_MAIN); // Wczytuje mainLocation.tmx
         player = new Player();
+
+        hud = new Hud();
     }
 
     @Override
@@ -167,6 +170,9 @@ public class GameScreen implements Screen {
         game.batch.end();
         mapHandler.renderForeground();
 
+        hud.draw(game.batch, player); //hud
+
+
         if (showMessage && currentMessage != null) {
             game.batch.getProjectionMatrix().setToOrtho2D(0, 0, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
             game.batch.begin();
@@ -216,13 +222,20 @@ public class GameScreen implements Screen {
     @Override
     public void resize(int width, int height) {
         // Dostosowanie kamery do rozmiaru okna
+        // Dostosowanie kamery mapy
         mapHandler.resize(width, height);
+
+        // Kluczowe: Dostosowanie HUD-a
+        if (hud != null) {
+            hud.resize(width, height);
+        }
     }
 
     @Override
     public void dispose() {
         mapHandler.dispose();
         player.dispose();
+        hud.dispose();
         font.dispose();
         if (rawDialogTexture != null) rawDialogTexture.dispose();
     }
