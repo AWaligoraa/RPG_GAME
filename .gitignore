@@ -68,6 +68,7 @@ www-test/
 .metadata/
 /android/bin/
 /core/bin/
+.lwjgl/
 /lwjgl2/bin/
 /lwjgl3/bin/
 /html/bin/
