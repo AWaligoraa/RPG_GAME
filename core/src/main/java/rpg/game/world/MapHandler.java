@@ -100,6 +100,9 @@ public class MapHandler {
                     else if ("sprzedawca".equals(typ)) {
                         look = regions[1][0];
                     }
+                    else if ("rybak".equals(typ)) {
+                        look = regions[1][7];
+                    }
                     else {
                         look = regions[0][0]; // Domyślny pierwszy NPC
                     }

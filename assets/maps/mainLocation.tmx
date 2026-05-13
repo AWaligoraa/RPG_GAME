@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.1" orientation="orthogonal" renderorder="right-down" width="50" height="50" tilewidth="32" tileheight="32" infinite="0" nextlayerid="45" nextobjectid="495">
+<map version="1.10" tiledversion="1.12.1" orientation="orthogonal" renderorder="right-down" width="50" height="50" tilewidth="32" tileheight="32" infinite="0" nextlayerid="45" nextobjectid="496">
  <tileset firstgid="1" source="../graphics/tilesets/PathAndObjects.tsx"/>
  <tileset firstgid="257" source="../graphics/tilesets/ObjectsV2.tsx"/>
  <tileset firstgid="1545" source="../graphics/tilesets/exterior.tsx"/>
@@ -1413,6 +1413,12 @@
    <properties>
     <property name="npc_typ" value="sprzedawca"/>
     <property name="wiadomosc" value="Czy chcialbys cos kupic?"/>
+   </properties>
+  </object>
+  <object id="495" x="114" y="963" width="30" height="58">
+   <properties>
+    <property name="npc_typ" value="rybak"/>
+    <property name="wiadomosc" value="es"/>
    </properties>
   </object>
  </objectgroup>
