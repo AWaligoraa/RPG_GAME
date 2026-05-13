@@ -122,6 +122,9 @@ public class GameScreen implements Screen {
                         else if ("sprzedawca".equals(npc.getType())) {
                             currentMessage = "Witaj w moim sklepie!\n Na razie nic nie mam,\n ale wroc pozniej.";
                         }
+                        else if ("rybak".equals(npc.getType())) {
+                            currentMessage = "Co? Pokazac ci skarby?";
+                        }
                         else {
                             // Pozostali NPC po prostu mówią to, co mają wpisane w Tiled
                             currentMessage = npc.getMessage();
