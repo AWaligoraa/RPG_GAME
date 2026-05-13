@@ -1,30 +1,48 @@
 package rpg.game.ui;
 
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.utils.viewport.ScreenViewport;
+import com.badlogic.gdx.utils.viewport.Viewport;
 import rpg.game.entities.Player;
 
 public class Hud {
-    private Texture panelDrewno; // ramka.png
-    private Texture pustePaski;  // interfejs.png
-    private Texture monetyIcon; // monety.png
-    private Texture background;     // tloDopisania.png
-    private com.badlogic.gdx.graphics.g2d.BitmapFont font;
-    private com.badlogic.gdx.utils.viewport.Viewport viewport;
+    private Texture panelDrewno;
+    private Texture pustePaski;
+    private Texture monetyIcon;
+    private Texture background;
+    private Texture hpVial; // Grafika czerwonego kółka
+    private TextureRegion hpRegion;
+    private BitmapFont font;
+    private Viewport viewport;
+
+    // --- USTAWIENIA SKALOWANIA I POZYCJI HP ---
+    private static final float SCALE_FACTOR = 1.0f;
+
+    // Twoje ustalone wartości pozycji i rozmiaru
+    private float hpOffsetX = 244;
+    private float hpOffsetY = -29;
+    private float hpOrbBaseSize = 109;
 
     public Hud() {
-        // Wczytujemy Twoje przygotowane grafiki
+        // Wczytywanie tekstur
         panelDrewno = new Texture("ui/ramka.png");
         pustePaski = new Texture("ui/interfejs.png");
         monetyIcon = new Texture("ui/monety.png");
         background = new Texture("ui/tloDoPisania.png");
 
-        font = new com.badlogic.gdx.graphics.g2d.BitmapFont();
-        font.setColor(com.badlogic.gdx.graphics.Color.WHITE);
-        font.getData().setScale(1.2f);
+        // Tekstura kółka HP
+        hpVial = new Texture("ui/—Pngtree—circle clipart red circle_5553126.png");
+        hpRegion = new TextureRegion(hpVial);
 
-        // Tworzymy macierz, która pilnuje, by UI było zawsze w tym samym miejscu ekranu
-        viewport = new com.badlogic.gdx.utils.viewport.ScreenViewport();
+        font = new BitmapFont();
+        font.setColor(Color.WHITE);
+
+        viewport = new ScreenViewport();
     }
 
     public void draw(SpriteBatch batch, Player player) {
@@ -32,43 +50,67 @@ public class Hud {
         batch.begin();
 
         float screenW = viewport.getWorldWidth();
-        float screenH = viewport.getWorldHeight();
 
-        // 1. Drewienko na dole (rozciągnięte na całą szerokość świata)
-        batch.draw(panelDrewno, 0, 0, screenW, 45);
+        // Obliczamy wymiary całego interfejsu po skalowaniu
+        float scaledInterfejsW = pustePaski.getWidth() * SCALE_FACTOR;
+        float scaledInterfejsH = pustePaski.getHeight() * SCALE_FACTOR;
 
-        // 2. Interfejs (paski) wyśrodkowany
-        float interfejsX = (screenW / 2f) - (pustePaski.getWidth() / 2f);
-        batch.draw(pustePaski, interfejsX, -4);
+        // Centrowanie interfejsu na dole ekranu
+        float interfejsX = (screenW / 2f) - (scaledInterfejsW / 2f);
+        float interfejsY = 0;
 
-        // --- KLUCZOWA ZMIANA: POZYCJONOWANIE RELATYWNE ---
+        // 1. WARSTWA: DREWIENKO (Tło pod wszystkim)
+        batch.draw(panelDrewno, 0, 0, screenW, 45 * SCALE_FACTOR);
 
-        // Zamiast 765, bierzemy koniec pasków (interfejsX + szerokość) i dodajemy mały odstęp (np. 20px)
-        float goldAreaX = interfejsX + pustePaski.getWidth() - 170;
-        float goldAreaY = 10f;
+        // 2. WARSTWA: RAMKA INTERFEJSU (interfejs.png)
+        // Rysujemy ją tutaj, aby służyła jako tło pod czerwone kółko
+        batch.draw(pustePaski, interfejsX, -4 * SCALE_FACTOR, scaledInterfejsW, scaledInterfejsH);
 
-        // Tło pod złoto
-        batch.draw(background, goldAreaX, goldAreaY + 2, 120, 20);
+        // --- 3. WARSTWA: ZDROWIE (ORB) - NA PIERWSZYM PLANIE ---
 
-        // Ikona monet (pozycja względem goldAreaX)
-        batch.draw(monetyIcon, goldAreaX - 28, goldAreaY, 25, 25);
+        float hpPct = (float) player.getHp() / player.getMaxHp();
 
-        // Tekst (pozycja względem goldAreaX)
-        font.draw(batch, String.valueOf(player.getGold()), goldAreaX + 10f, goldAreaY + 18f);
+        // Logika mapowania: 0 HP w kodzie = 20% wysokości na ekranie (płyn nie znika)
+        float minPct = 0.20f;
+        float visualHpPct = minPct + (hpPct * (1.0f - minPct));
+
+        int texW = hpVial.getWidth();
+        int texH = hpVial.getHeight();
+
+        // Obliczamy fragment tekstury do wycięcia (od dołu do góry)
+        int regionH = (int) (texH * visualHpPct);
+        hpRegion.setRegion(0, texH - regionH, texW, regionH);
+
+        // Rysowanie orba zdrowIA (skalowanie pozycji i rozmiaru)
+        // Używamy Twoich współrzędnych debugX (244) i debugY (-29)
+        batch.draw(hpRegion,
+            interfejsX + (hpOffsetX * SCALE_FACTOR),
+            interfejsY + (hpOffsetY * SCALE_FACTOR),
+            hpOrbBaseSize * SCALE_FACTOR,
+            (hpOrbBaseSize * visualHpPct) * SCALE_FACTOR);
+
+        // 4. WARSTWA: ZŁOTO I MONETY (Rysowane na końcu, na wierzchu)
+        float goldAreaX = interfejsX + (pustePaski.getWidth() - 170) * SCALE_FACTOR;
+
+        batch.draw(background, goldAreaX, 12 * SCALE_FACTOR, 120 * SCALE_FACTOR, 20 * SCALE_FACTOR);
+        batch.draw(monetyIcon, goldAreaX - (28 * SCALE_FACTOR), 10 * SCALE_FACTOR, 25 * SCALE_FACTOR, 25 * SCALE_FACTOR);
+
+        font.getData().setScale(1.2f * SCALE_FACTOR);
+        font.draw(batch, String.valueOf(player.getGold()), goldAreaX + (10f * SCALE_FACTOR), 28f * SCALE_FACTOR);
 
         batch.end();
     }
 
     public void resize(int width, int height) {
-        viewport.update(width, height, true); // Centruje kamerę
+        viewport.update(width, height, true);
     }
 
     public void dispose() {
-        panelDrewno.dispose(); //
-        pustePaski.dispose();  //
+        panelDrewno.dispose();
+        pustePaski.dispose();
         monetyIcon.dispose();
         background.dispose();
+        hpVial.dispose();
         font.dispose();
     }
-
 }

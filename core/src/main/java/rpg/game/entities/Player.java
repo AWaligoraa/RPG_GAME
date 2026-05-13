@@ -29,6 +29,11 @@ public class Player {
     private float x;
     private float y;
     private float speed = 360f;
+    private int gold = 67;
+    private int hp = 50;
+    private int maxHp = 100;
+    private int exp = 20;
+    private int requiredExp = 100;
 
     private enum Direction { UP, DOWN, LEFT, RIGHT }
     private Direction currentDirection = Direction.DOWN;
@@ -120,9 +125,10 @@ public class Player {
         updateBounds();
     }
 
-    private int gold = 67; // Twoje 500 na start
-    public int getGold() {
-        return gold;
-    }
+    public int getGold() {return gold;}
+    public int getHp() { return hp; }
+    public int getMaxHp() { return maxHp; }
+    public int getExp() { return exp; }
+    public int getRequiredExp() { return requiredExp; }
 
 }
