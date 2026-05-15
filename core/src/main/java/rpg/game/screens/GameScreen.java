@@ -9,10 +9,12 @@ import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.NinePatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.gdx.math.Vector3;
 import com.badlogic.gdx.scenes.scene2d.utils.NinePatchDrawable;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.ScreenUtils;
 import rpg.game.entities.Item;
+import rpg.game.ui.ShopUI;
 import rpg.game.world.MapHandler;
 import rpg.game.MyGDXGame;
 import rpg.game.entities.Player;
@@ -38,6 +40,8 @@ public class GameScreen implements Screen {
     private boolean hasSword = false;    // Czy gracz podniósł miecz?
     private rpg.game.entities.NPC activeNPC = null;
     private Texture iconsTexture;
+    private ShopUI shopUI;
+
 
     public GameScreen(MyGDXGame game) {
         this.game = game;
@@ -59,6 +63,9 @@ public class GameScreen implements Screen {
 
         iconsTexture = new Texture("ui/#2 - Transparent Icons & Drop Shadow.png");
 
+        Texture shopSheet = new Texture("ui/shop.png");
+        shopUI = new ShopUI(shopSheet, iconsTexture);
+
         // Wczytujemy mapę i tworzymy postać gracza
         mapHandler = new MapHandler(GameConfig.MAP_MAIN); // Wczytuje mainLocation.tmx
         player = new Player();
@@ -68,113 +75,123 @@ public class GameScreen implements Screen {
 
     @Override
     public void render(float delta) {
+        // 1. Podstawowa logika systemowa (Portale i wyjście)
         MapObject portal = mapHandler.getPortalAt(player.getBounds());
-
-        // Wyjście do menu przy esc
-        if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
+        if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE) && !shopUI.isOpen()) {
             game.setScreen(new MainMenuScreen(game));
             dispose();
             return;
         }
 
-        // Aktualizacja logiki gracza
-        player.update(delta, mapHandler);
+        // 2. LOGIKA INTERFEJSU SKLEPU (Gdy okno jest otwarte)
+        if (shopUI.isOpen()) {
+            // Obsługa kupowania myszką
+            if (Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)) {
+                com.badlogic.gdx.math.Vector3 mousePos = new com.badlogic.gdx.math.Vector3(Gdx.input.getX(), Gdx.input.getY(), 0);
+                hud.getViewport().unproject(mousePos); // Przeliczamy współrzędne myszy na UI
+                shopUI.handlePurchase(mousePos, player); // Metoda sprawdzająca hitboxy i złoto
+            }
+            if (Gdx.input.isButtonJustPressed(Input.Buttons.RIGHT)) {
+                Vector3 mPos = new Vector3(Gdx.input.getX(), Gdx.input.getY(), 0);
+                hud.getViewport().unproject(mPos);
 
-        if (Gdx.input.isKeyJustPressed(Input.Keys.E)) {
-            if (showMessage) {
-                showMessage = false;
-                activeNPC = null;
-            } else {
-                Rectangle interactionArea = new Rectangle(player.getBounds().x - 30, player.getBounds().y - 30, 76, 76);
-
-                // 1. NAJPIERW: Próba podniesienia miecza (jeśli quest trwa i nie mamy go jeszcze)
-                if (questStarted && !hasSword) {
-                    if (mapHandler.pickUpItem(interactionArea, "miecz")) {
-                        hasSword = true;
-
-                        // NOWE: Tworzymy ikonę i przedmiot
-                        TextureRegion swordIcon = new TextureRegion(iconsTexture, 0, 162, 32, 32);
-                        Item questSword = new Item("Stary Miecz", swordIcon, "WEAPON");
-
-                        player.addItem(questSword); // Miecz trafia do tablicy u gracza
-
-                        currentMessage = "Znalazles Stary Miecz!";
-                        showMessage = true;
-                        return;
+                Rectangle[] huds = hud.getSlotHitboxes();
+                for (int i = 0; i < 6; i++) {
+                    if (huds[i].contains(mPos.x, mPos.y)) {
+                        Item itemToSell = player.getInventory()[i];
+                        if (itemToSell != null) {
+                            // Sprzedajemy za połowę ceny zakupu
+                            int refund = itemToSell.price / 2;
+                            player.addGold(refund);
+                            player.removeItem(i);
+                            System.out.println("Sprzedano: " + itemToSell.name + " za " + refund + " G");
+                        }
                     }
                 }
+            }
+            // Zamykanie sklepu klawiszem E lub ESC
+            if (Gdx.input.isKeyJustPressed(Input.Keys.E) || Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
+                shopUI.setOpen(false);
+                showMessage = false; // Ukrywamy wiadomość powitalną sprzedawcy
+            }
+        }
+        // 3. LOGIKA ŚWIATA GRY (Działa tylko, gdy sklep jest zamknięty)
+        else {
+            player.update(delta, mapHandler); // Ruch i kolizje
 
-                // 2. POTEM: Sprawdzamy znaki/tabliczki
-                String signText = mapHandler.getSignText(interactionArea);
-                if (signText != null) {
-                    currentMessage = signText;
-                    isNPCMessage = false;
-                    showMessage = true;
+            if (Gdx.input.isKeyJustPressed(Input.Keys.E)) {
+                if (showMessage) {
+                    showMessage = false;
+                    activeNPC = null;
                 } else {
-                    // 3. NA KOŃCU: Sprawdzamy NPC (pobieramy cały obiekt)
-                    rpg.game.entities.NPC npc = mapHandler.getNPCAt(interactionArea);
+                    Rectangle interactionArea = new Rectangle(player.getBounds().x - 30, player.getBounds().y - 30, 76, 76);
 
-                    if (npc != null) {
-                        activeNPC = npc;
-                        isNPCMessage = true;
+                    // Quest z mieczem
+                    if (questStarted && !hasSword) {
+                        if (mapHandler.pickUpItem(interactionArea, "miecz")) {
+                            hasSword = true;
+                            TextureRegion swordIcon = new TextureRegion(iconsTexture, 0, 162, 32, 32); // Ikona miecza
+                            player.addItem(new Item("Stary Miecz", swordIcon, "WEAPON", 0));
+                            currentMessage = "Znalazles Stary Miecz!";
+                            showMessage = true;
+                            return;
+                        }
+                    }
+
+                    // Sprawdzanie znaków lub NPC
+                    String signText = mapHandler.getSignText(interactionArea);
+                    if (signText != null) {
+                        currentMessage = signText;
+                        isNPCMessage = false;
                         showMessage = true;
+                    } else {
+                        rpg.game.entities.NPC npc = mapHandler.getNPCAt(interactionArea);
+                        if (npc != null) {
+                            activeNPC = npc;
+                            isNPCMessage = true;
+                            showMessage = true;
 
-                        // Rozróżniamy zachowanie na podstawie typu zapisanego w Tiled
-                        if ("dziadek".equals(npc.getType())) {
-                            if (!questStarted) {
-                                currentMessage = "W lesie zgubilem Stary Miecz... \nznajdz go, a bedzie Twoj! \nJa juz jestem za stary na walke...";
-                                questStarted = true;
-                            } else if (!hasSword) {
-                                currentMessage = "Nadal go nie znalazles? \nSzukaj w lesie na zachodzie!";
+                            if ("sprzedawca".equals(npc.getType())) {
+                                currentMessage = "Witaj w moim sklepie! ";
+                                shopUI.setOpen(true); // Otwieramy okno sklepu
+                            } else if ("dziadek".equals(npc.getType())) {
+                                // Logika dziadka
+                                if (!questStarted) {
+                                    currentMessage = "W lesie zgubilem Stary Miecz... \nznajdz go, a bedzie Twoj!";
+                                    questStarted = true;
+                                } else if (!hasSword) {
+                                    currentMessage = "Nadal go nie znalazles? Szukaj na zachodzie!";
+                                } else {
+                                    currentMessage = "Widze, ze masz moj miecz. Uwazaj na siebie!";
+                                }
                             } else {
-                                currentMessage = "Widze, ze masz moj miecz.\n Uwazaj na siebie!";
+                                currentMessage = npc.getMessage();
                             }
-                        }
-                        else if ("sprzedawca".equals(npc.getType())) {
-                            currentMessage = "Witaj w moim sklepie!\n Na razie nic nie mam,\n ale wroc pozniej.";
-                        }
-                        else if ("rybak".equals(npc.getType())) {
-                            currentMessage = "Co? Pokazac ci skarby?";
-                        }
-                        else {
-                            // Pozostali NPC po prostu mówią to, co mają wpisane w Tiled
-                            currentMessage = npc.getMessage();
                         }
                     }
                 }
             }
         }
+
+        // 4. Logika Portali (Zmiana mapy)
         if (portal != null) {
-            // 2. Pobieramy dane z obiektu w Tiled
             String nextMap = portal.getProperties().get("cel", String.class);
             if ("maps/villageLocation.tmx".equals(nextMap) && !hasSword) {
-                currentMessage = "Nie mozesz isc dalej bez broni! W lesie grasuja potwory.";
+                currentMessage = "Nie mozesz isc dalej bez broni!";
                 isNPCMessage = false;
-                showMessage = true;}
-            else{
-            // Pobieramy współrzędne (używamy Float, bo Tiled tak przechowuje liczby)
-            Float sx = portal.getProperties().get("spawnX", Float.class);
-            Float sy = portal.getProperties().get("spawnY", Float.class);
-
-            if (nextMap != null) {
-                // 3. Zmieniamy mapę
+                showMessage = true;
+            } else if (nextMap != null) {
+                Float sx = portal.getProperties().get("spawnX", Float.class);
+                Float sy = portal.getProperties().get("spawnY", Float.class);
                 mapHandler.dispose();
                 mapHandler = new MapHandler(nextMap);
-
-                // 4. Jeśli w Tiled podaliśmy współrzędne, teleportujemy gracza
-                if (sx != null && sy != null) {
-                    player.teleport(sx, sy);
-                }
-            }}
+                if (sx != null && sy != null) player.teleport(sx, sy);
+            }
         }
 
-        // Aktualizacja kamery
+        // 5. RENDERING ŚWIATA (Mapa i Postacie)
         mapHandler.updateCamera(player.getCenterX(), player.getCenterY());
-
-        // Rysowanie świata
         ScreenUtils.clear(0f, 0f, 0f, 1f);
-
-        // Rysujemy warstwy tła (pod graczem)
         mapHandler.renderBackground();
 
         game.batch.setProjectionMatrix(mapHandler.getCamera().combined);
@@ -184,51 +201,44 @@ public class GameScreen implements Screen {
         game.batch.end();
         mapHandler.renderForeground();
 
-        hud.draw(game.batch, player); //hud
+        // 6. RENDERING INTERFEJSU (Zawsze na wierzchu)
+        hud.draw(game.batch, player);
 
+        // Rysowanie okna sklepu (Gdy otwarte)
+        if (shopUI.isOpen()) {
+            game.batch.setProjectionMatrix(hud.getViewport().getCamera().combined); // Używamy kamery UI
+            game.batch.begin();
+            // Centrowanie sklepu na ekranie
+            float shopX = (hud.getViewport().getWorldWidth() - 400) / 2f;
+            float shopY = (hud.getViewport().getWorldHeight() - 520) / 2f;
+            shopUI.draw(game.batch, shopX, shopY);
+            game.batch.end();
+        }
 
+        // Rysowanie dymków dialogowych
         if (showMessage && currentMessage != null) {
             game.batch.getProjectionMatrix().setToOrtho2D(0, 0, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
             game.batch.begin();
-
             NinePatchDrawable currentDrawer = isNPCMessage ? npcBoxDrawer : dialogBoxDrawer;
             BitmapFont currentFont = isNPCMessage ? npcFont : font;
 
             float boxWidth = isNPCMessage ? 350 : 600;
-            float paddingY = isNPCMessage ? 170f : 250f;
-
             layout.setText(currentFont, currentMessage, currentFont.getColor(), boxWidth - 40, Align.center, true);
-            float boxHeight = layout.height + paddingY;
+            float boxHeight = Math.max(layout.height + (isNPCMessage ? 170f : 250f), 130f);
 
-            if (isNPCMessage && boxHeight < 130f) boxHeight = 130f;
-            float x,y;
+            float x, y;
             if (isNPCMessage && activeNPC != null) {
-                // 1. Pobieramy pozycję ze świata gry (góra głowy NPC)
-                com.badlogic.gdx.math.Vector3 screenPos = new com.badlogic.gdx.math.Vector3(
-                    activeNPC.getBounds().x + (activeNPC.getBounds().width / 2), // Środek X
-                    activeNPC.getBounds().y + activeNPC.getBounds().height,      // Góra Y
-                    0
-                );
-
-                // 2. Projektujemy współrzędne świata na piksele ekranu
+                com.badlogic.gdx.math.Vector3 screenPos = new com.badlogic.gdx.math.Vector3(activeNPC.getBounds().x + 16, activeNPC.getBounds().y + 32, 0);
                 mapHandler.getCamera().project(screenPos);
-
-                // 3. Ustawiamy dymek (x centrujemy, y dajemy nieco wyżej)
                 x = screenPos.x - (boxWidth / 2f);
-                y = screenPos.y + 10; // 10 pikseli nad głową
+                y = screenPos.y + 10;
             } else {
-                // Dla tabliczek zostawiamy stałą pozycję na dole ekranu
                 x = (Gdx.graphics.getWidth() - boxWidth) / 2f;
                 y = 80;
             }
 
-            // Rysujemy wybrane tło
             currentDrawer.draw(game.batch, x, y, boxWidth, boxHeight);
-
-            // Ustawiamy tekst z wybranym fontem
-            layout.setText(currentFont, currentMessage, currentFont.getColor(), boxWidth - 40, Align.center, true);
-            currentFont.draw(game.batch, layout, x + 20, y + (boxHeight/2f) + (layout.height/2f));
-
+            currentFont.draw(game.batch, layout, x + 20, y + (boxHeight / 2f) + (layout.height / 2f));
             game.batch.end();
         }
     }
