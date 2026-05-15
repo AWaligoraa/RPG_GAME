@@ -1,0 +1,64 @@
+package rpg.game.renderers;
+
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.utils.ScreenUtils;
+import rpg.game.entities.Player;
+import rpg.game.ui.DialogUI;
+import rpg.game.ui.Hud;
+import rpg.game.ui.InventoryUI;
+import rpg.game.ui.ShopUI;
+import rpg.game.world.MapHandler;
+
+public class GameRenderer {
+    private final SpriteBatch batch;
+
+    public GameRenderer(SpriteBatch batch) {
+        this.batch = batch;
+    }
+
+    public void render(float delta,
+                       MapHandler map,
+                       Player player,
+                       Hud hud,
+                       InventoryUI invUI,
+                       ShopUI shopUI,
+                       DialogUI dialogUI) {
+
+        // 1. Przygotowanie kamery i czyszczenie ekranu
+        map.updateCamera(player.getCenterX(), player.getCenterY());
+        ScreenUtils.clear(0f, 0f, 0f, 1f);
+
+        // 2. RYSOWANIE ŚWIATA (Kamera mapy)
+        map.renderBackground();
+
+        batch.setProjectionMatrix(map.getCamera().combined);
+        batch.begin();
+        map.drawNPCs(batch);
+        player.draw(batch);
+        batch.end();
+
+        map.renderForeground();
+
+        // 3. RYSOWANIE INTERFEJSU (Kamera HUD / Viewport)
+        // HUD rysuje się sam (ma własne batch.begin/end i viewport)
+        hud.draw(batch, player);
+
+        // UI (Scene2D) korzystają z własnych Stage
+        invUI.render(delta);
+
+        // Sklep i Dialogi (używamy współrzędnych ekranowych HUD-a)
+        batch.setProjectionMatrix(hud.getViewport().getCamera().combined);
+        batch.begin();
+
+        if (shopUI.isOpen()) {
+            float shopX = (hud.getViewport().getWorldWidth() - 400) / 2f;
+            float shopY = (hud.getViewport().getWorldHeight() - 520) / 2f;
+            shopUI.draw(batch, shopX, shopY);
+        }
+
+        batch.end();
+
+        // DialogUI na samym wierzchu
+        dialogUI.render(delta);
+    }
+}

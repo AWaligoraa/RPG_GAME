@@ -54,26 +54,8 @@ public class ShopUI {
         }
     }
 
-    public void handlePurchase(com.badlogic.gdx.math.Vector3 mousePos, Player player) {
-        for (int i = 0; i < itemsForSale.size; i++) {
-            if (buyHitboxes[i].contains(mousePos.x, mousePos.y)) {
-                Item item = itemsForSale.get(i);
-
-                // Logika sprawdzania
-                if (player.getGold() >= item.price) {
-                    if (player.addItem(item)) {
-                        player.removeGold(item.price);
-                        System.out.println("SUKCES: Kupiono " + item.name);
-                    } else {
-                        System.out.println("BŁĄD: Brak miejsca w ekwipunku!");
-                    }
-                } else {
-                    System.out.println("BŁĄD: Masz za mało złota! Cena: " + item.price);
-                }
-            }
-        }
-    }
-
     public void setOpen(boolean open) { this.isOpen = open; }
     public boolean isOpen() { return isOpen; }
+    public com.badlogic.gdx.utils.Array<Item> getItemsForSale() { return itemsForSale; }
+    public com.badlogic.gdx.math.Rectangle[] getBuyHitboxes() { return buyHitboxes; }
 }
