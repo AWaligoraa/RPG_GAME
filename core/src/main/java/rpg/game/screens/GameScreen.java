@@ -7,10 +7,12 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.NinePatch;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.scenes.scene2d.utils.NinePatchDrawable;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.ScreenUtils;
+import rpg.game.entities.Item;
 import rpg.game.world.MapHandler;
 import rpg.game.MyGDXGame;
 import rpg.game.entities.Player;
@@ -35,6 +37,7 @@ public class GameScreen implements Screen {
     private boolean questStarted = false; // Czy gracz rozmawiał z dziadkiem?
     private boolean hasSword = false;    // Czy gracz podniósł miecz?
     private rpg.game.entities.NPC activeNPC = null;
+    private Texture iconsTexture;
 
     public GameScreen(MyGDXGame game) {
         this.game = game;
@@ -53,6 +56,8 @@ public class GameScreen implements Screen {
 
         layout = new com.badlogic.gdx.graphics.g2d.GlyphLayout();
         font.setColor(com.badlogic.gdx.graphics.Color.WHITE);
+
+        iconsTexture = new Texture("ui/#2 - Transparent Icons & Drop Shadow.png");
 
         // Wczytujemy mapę i tworzymy postać gracza
         mapHandler = new MapHandler(GameConfig.MAP_MAIN); // Wczytuje mainLocation.tmx
@@ -86,10 +91,16 @@ public class GameScreen implements Screen {
                 if (questStarted && !hasSword) {
                     if (mapHandler.pickUpItem(interactionArea, "miecz")) {
                         hasSword = true;
-                        currentMessage = "Znalazles Stary Miecz! Teraz mozesz ruszac w dalsza droge.";
-                        isNPCMessage = false;
+
+                        // NOWE: Tworzymy ikonę i przedmiot
+                        TextureRegion swordIcon = new TextureRegion(iconsTexture, 0, 162, 32, 32);
+                        Item questSword = new Item("Stary Miecz", swordIcon, "WEAPON");
+
+                        player.addItem(questSword); // Miecz trafia do tablicy u gracza
+
+                        currentMessage = "Znalazles Stary Miecz!";
                         showMessage = true;
-                        return; // Znaleziono przedmiot, kończymy obsługę tego kliknięcia
+                        return;
                     }
                 }
 
@@ -241,6 +252,7 @@ public class GameScreen implements Screen {
         hud.dispose();
         font.dispose();
         if (rawDialogTexture != null) rawDialogTexture.dispose();
+        if (iconsTexture != null) iconsTexture.dispose();
     }
 
     // Pozostałe metody wymagane przez interfejs Screen

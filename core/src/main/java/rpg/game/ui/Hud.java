@@ -9,6 +9,7 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
+import rpg.game.entities.Item;
 import rpg.game.entities.Player;
 
 public class Hud {
@@ -20,11 +21,17 @@ public class Hud {
     private TextureRegion hpRegion;
     private Texture expVial;
     private TextureRegion expRegion;
+    private Texture shopSheet;
+    private TextureRegion slotRegion;
+    private Texture iconsSheet;
     private BitmapFont font;
     private Viewport viewport;
 
     //USTAWIENIA SKALOWANIA
-    private static final float SCALE_FACTOR = 1.0f;
+    private static final float SCALE_FACTOR = 1.2f;
+
+    private float slotSize = 35f; // Rozmiar pojedynczego kwadratu
+    private float slotPadding = 9f; // Odstęp między slotami
 
     //Pozycja czerwonego kolka
     private float hpOffsetX = 244;
@@ -50,6 +57,11 @@ public class Hud {
         expVial = new Texture("ui/pngeggulepszone.png");
         expRegion = new TextureRegion(expVial);
 
+        shopSheet = new Texture("ui/oneItemSlotToRepeat.png");
+        slotRegion = new TextureRegion(shopSheet, 0, 0, 32, 32);
+
+        iconsSheet = new Texture("ui/Icons.png");
+
         font = new BitmapFont();
         font.setColor(Color.WHITE);
 
@@ -73,7 +85,24 @@ public class Hud {
         // 1. WARSTWA: DREWIENKO (Tło pod wszystkim)
         batch.draw(panelDrewno, 0, 0, screenW, 45 * SCALE_FACTOR);
 
-        //2. WARSTWA: PASEK EXP
+        //2. RYSOWANIE 5 SLOTÓW NA LEWO
+        float totalHotbarWidth = (slotSize + slotPadding) * 6;
+        float przesuniecieWPrawo = 230f;
+
+        float hotbarX = interfejsX - totalHotbarWidth + przesuniecieWPrawo;
+
+        for (int i = 0; i < 6; i++) {
+            float x = hotbarX + i * (slotSize + slotPadding);
+            batch.draw(slotRegion, x, 10, slotSize, slotSize);
+
+            Item item = player.getInventory()[i];
+            if (item != null) {
+                // Rysujemy ikonę nieco mniejszą niż slot, żeby pasowała do ramki
+                batch.draw(item.icon, x + 4, 12, slotSize - 8, slotSize - 8);
+            }
+        }
+
+        //3. WARSTWA: PASEK EXP
         float expPct = (float) player.getExp() / player.getRequiredExp();
         int textureWidthToCut = (int) (expVial.getWidth() * expPct);
         if (textureWidthToCut > 0) {
@@ -84,7 +113,7 @@ public class Hud {
                 (expMaxWidth * expPct) * SCALE_FACTOR,
                 expHeight * SCALE_FACTOR);
         }
-        //3. WARSTWA: ZDROWIE (ORB) - NA PIERWSZYM PLANIE
+        //4. WARSTWA: ZDROWIE (ORB) - NA PIERWSZYM PLANIE
         batch.draw(pustePaski, interfejsX, -4 * SCALE_FACTOR, scaledInterfejsW, scaledInterfejsH);
         float hpPct = (float) player.getHp() / player.getMaxHp();
 
@@ -107,7 +136,7 @@ public class Hud {
             hpOrbBaseSize * SCALE_FACTOR,
             (hpOrbBaseSize * visualHpPct) * SCALE_FACTOR);
 
-        // 4. WARSTWA: ZŁOTO I MONETY (Rysowane na końcu, na wierzchu)
+        // 5. WARSTWA: ZŁOTO I MONETY (Rysowane na końcu, na wierzchu)
         float goldAreaX = interfejsX + (pustePaski.getWidth() - 170) * SCALE_FACTOR;
 
         batch.draw(background, goldAreaX, 12 * SCALE_FACTOR, 120 * SCALE_FACTOR, 20 * SCALE_FACTOR);
@@ -130,6 +159,7 @@ public class Hud {
         background.dispose();
         hpVial.dispose();
         expVial.dispose();
+        shopSheet.dispose();
         font.dispose();
     }
 }

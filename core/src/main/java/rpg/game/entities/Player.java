@@ -41,6 +41,8 @@ public class Player {
 
     private final Rectangle bounds = new Rectangle();
 
+    private Item[] inventory = new Item[6];
+
     public Player() {
         x = 1080;
         y = 250;
@@ -58,6 +60,8 @@ public class Player {
         idleLeft  = tmp[1][0];
         idleRight = tmp[2][0];
         idleUp    = tmp[3][0];
+
+        for (int i = 0; i < 6; i++) inventory[i] = null;
     }
 
     private Animation<TextureRegion> createAnimation(TextureRegion[] row, int frames) {
@@ -131,4 +135,17 @@ public class Player {
     public int getExp() { return exp; }
     public int getRequiredExp() { return requiredExp; }
 
+    public Item[] getInventory() { return inventory;}
+    public void setItemInSlot(int slot, Item item) {
+        if (slot >= 0 && slot < 5) inventory[slot] = item;
+    }
+    public boolean addItem(Item item) {
+        for (int i = 0; i < inventory.length; i++) {
+            if (inventory[i] == null) {
+                inventory[i] = item;
+                return true;
+            }
+        }
+        return false;
+    }
 }
