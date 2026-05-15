@@ -1,6 +1,7 @@
 package rpg.game.ui;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
@@ -17,16 +18,23 @@ public class Hud {
     private Texture background;
     private Texture hpVial; // Grafika czerwonego kółka
     private TextureRegion hpRegion;
+    private Texture expVial;
+    private TextureRegion expRegion;
     private BitmapFont font;
     private Viewport viewport;
 
-    // --- USTAWIENIA SKALOWANIA I POZYCJI HP ---
+    //USTAWIENIA SKALOWANIA
     private static final float SCALE_FACTOR = 1.0f;
 
-    // Twoje ustalone wartości pozycji i rozmiaru
+    //Pozycja czerwonego kolka
     private float hpOffsetX = 244;
     private float hpOffsetY = -29;
     private float hpOrbBaseSize = 109;
+
+    private float expOffsetX = 12;
+    private float expOffsetY = 45;
+    private float expMaxWidth = 573; // Maksymalna szerokość paska przy 100% expa
+    private float expHeight = 12;
 
     public Hud() {
         // Wczytywanie tekstur
@@ -38,6 +46,9 @@ public class Hud {
         // Tekstura kółka HP
         hpVial = new Texture("ui/—Pngtree—circle clipart red circle_5553126.png");
         hpRegion = new TextureRegion(hpVial);
+
+        expVial = new Texture("ui/pngeggulepszone.png");
+        expRegion = new TextureRegion(expVial);
 
         font = new BitmapFont();
         font.setColor(Color.WHITE);
@@ -62,12 +73,19 @@ public class Hud {
         // 1. WARSTWA: DREWIENKO (Tło pod wszystkim)
         batch.draw(panelDrewno, 0, 0, screenW, 45 * SCALE_FACTOR);
 
-        // 2. WARSTWA: RAMKA INTERFEJSU (interfejs.png)
-        // Rysujemy ją tutaj, aby służyła jako tło pod czerwone kółko
+        //2. WARSTWA: PASEK EXP
+        float expPct = (float) player.getExp() / player.getRequiredExp();
+        int textureWidthToCut = (int) (expVial.getWidth() * expPct);
+        if (textureWidthToCut > 0) {
+            expRegion.setRegion(0, 0, textureWidthToCut, expVial.getHeight());
+            batch.draw(expRegion,
+                interfejsX + (expOffsetX * SCALE_FACTOR),
+                interfejsY + (expOffsetY * SCALE_FACTOR),
+                (expMaxWidth * expPct) * SCALE_FACTOR,
+                expHeight * SCALE_FACTOR);
+        }
+        //3. WARSTWA: ZDROWIE (ORB) - NA PIERWSZYM PLANIE
         batch.draw(pustePaski, interfejsX, -4 * SCALE_FACTOR, scaledInterfejsW, scaledInterfejsH);
-
-        // --- 3. WARSTWA: ZDROWIE (ORB) - NA PIERWSZYM PLANIE ---
-
         float hpPct = (float) player.getHp() / player.getMaxHp();
 
         // Logika mapowania: 0 HP w kodzie = 20% wysokości na ekranie (płyn nie znika)
@@ -111,6 +129,7 @@ public class Hud {
         monetyIcon.dispose();
         background.dispose();
         hpVial.dispose();
+        expVial.dispose();
         font.dispose();
     }
 }
