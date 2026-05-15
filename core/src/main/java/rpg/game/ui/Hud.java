@@ -105,7 +105,7 @@ public class Hud {
             // AKTUALIZACJA HITBOXA (dodaj tę linię):
             slotHitboxes[i].set(x, 10, slotSize, slotSize);
 
-            Item item = player.getInventory()[i];
+            Item item = player.getInventory().getItem(i);
             if (item != null) {
                 batch.draw(item.icon, x + 4, 12, slotSize - 8, slotSize - 8);
             }
@@ -170,6 +170,7 @@ public class Hud {
         expVial.dispose();
         shopSheet.dispose();
         font.dispose();
+        if (iconsSheet != null) iconsSheet.dispose();
     }
     public Viewport getViewport() {
         return viewport;

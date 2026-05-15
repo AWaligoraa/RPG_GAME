@@ -3,67 +3,56 @@ package rpg.game.screens;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Screen;
-import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
-import com.badlogic.gdx.graphics.g2d.BitmapFont;
-import com.badlogic.gdx.graphics.g2d.NinePatch;
-import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector3;
-import com.badlogic.gdx.scenes.scene2d.utils.NinePatchDrawable;
-import com.badlogic.gdx.utils.Align;
-import com.badlogic.gdx.utils.ScreenUtils;
 import rpg.game.entities.Item;
 import rpg.game.ui.ShopUI;
+import rpg.game.utils.GameMode;
 import rpg.game.world.MapHandler;
 import rpg.game.MyGDXGame;
 import rpg.game.entities.Player;
 import rpg.game.utils.GameConfig;
-import com.badlogic.gdx.maps.MapObject;
 import rpg.game.ui.Hud;
+import rpg.game.ui.InventoryUI;
+import rpg.game.world.PortalController;
+import rpg.game.controllers.PlayerController;
+import rpg.game.ui.DialogUI;
+import rpg.game.ui.DialogOption;
+import rpg.game.controllers.InteractionController;
+import rpg.game.renderers.GameRenderer;
+import rpg.game.controllers.ShopController;
+import rpg.game.utils.QuestState;
 
 public class GameScreen implements Screen {
+
+    private PortalController portalController;
+    private PlayerController playerController;
+    private DialogUI dialogUI;
+    private InteractionController interactionController;
+    private GameRenderer renderer;
+    private ShopController shopController;
+    private QuestState questState;
+
     private Hud hud;
+    private InventoryUI inventoryUI;
     private final MyGDXGame game;
     private MapHandler mapHandler;
     private Player player;
-    private String currentMessage = null;
-    private boolean showMessage = false;
-    private NinePatchDrawable dialogBoxDrawer;
-    private NinePatchDrawable npcBoxDrawer;
-    private BitmapFont font;
-    private BitmapFont npcFont;
-    private boolean isNPCMessage = false;
-    private Texture rawDialogTexture;
-    private com.badlogic.gdx.graphics.g2d.GlyphLayout layout;
-    private boolean questStarted = false; // Czy gracz rozmawiał z dziadkiem?
-    private boolean hasSword = false;    // Czy gracz podniósł miecz?
+    private Texture shopSheet;
     private rpg.game.entities.NPC activeNPC = null;
     private Texture iconsTexture;
     private ShopUI shopUI;
+    private GameMode mode = GameMode.PLAYING;
 
 
     public GameScreen(MyGDXGame game) {
         this.game = game;
-
-        rawDialogTexture = new Texture("graphics/ui/textboxwood.png");
-        NinePatch ninePatch = new NinePatch(rawDialogTexture, 20, 20, 20, 20);
-        dialogBoxDrawer = new NinePatchDrawable(ninePatch);
-        font = new BitmapFont();
-        font.getData().setScale(1.8f);
-
-        Texture npcTex = new Texture("graphics/ui/—Pngtree—pixel speech bubble_8533530.png");
-        npcBoxDrawer = new NinePatchDrawable(new NinePatch(npcTex, 15, 15, 15, 15));
-        npcFont = new BitmapFont();
-        npcFont.getData().setScale(1.1f);
-        npcFont.setColor(com.badlogic.gdx.graphics.Color.BLACK);
-
-        layout = new com.badlogic.gdx.graphics.g2d.GlyphLayout();
-        font.setColor(com.badlogic.gdx.graphics.Color.WHITE);
+        portalController = new rpg.game.world.PortalController(this);
 
         iconsTexture = new Texture("ui/#2 - Transparent Icons & Drop Shadow.png");
 
-        Texture shopSheet = new Texture("ui/shop.png");
+        shopSheet = new Texture("ui/Shop.png");
         shopUI = new ShopUI(shopSheet, iconsTexture);
 
         // Wczytujemy mapę i tworzymy postać gracza
@@ -71,176 +60,157 @@ public class GameScreen implements Screen {
         player = new Player();
 
         hud = new Hud();
+        inventoryUI = new InventoryUI();
+        playerController = new PlayerController();
+        dialogUI = new DialogUI();
+        dialogUI.setCloseAction(this::hideMessage);
+        interactionController = new InteractionController(this);
+        renderer = new GameRenderer(game.batch);
+        shopController = new ShopController(shopUI, hud);
+        this.questState = new QuestState();
     }
 
     @Override
     public void render(float delta) {
-        // 1. Podstawowa logika systemowa (Portale i wyjście)
-        MapObject portal = mapHandler.getPortalAt(player.getBounds());
-        if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE) && !shopUI.isOpen()) {
-            game.setScreen(new MainMenuScreen(game));
-            dispose();
-            return;
-        }
-
-        // 2. LOGIKA INTERFEJSU SKLEPU (Gdy okno jest otwarte)
-        if (shopUI.isOpen()) {
-            // Obsługa kupowania myszką
-            if (Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)) {
-                com.badlogic.gdx.math.Vector3 mousePos = new com.badlogic.gdx.math.Vector3(Gdx.input.getX(), Gdx.input.getY(), 0);
-                hud.getViewport().unproject(mousePos); // Przeliczamy współrzędne myszy na UI
-                shopUI.handlePurchase(mousePos, player); // Metoda sprawdzająca hitboxy i złoto
+        // 1. Logika i Input (Kontrolery)
+        if (handleGlobalInput()) {
+            if (game.getScreen() != this) {
+                return;
             }
-            if (Gdx.input.isButtonJustPressed(Input.Buttons.RIGHT)) {
-                Vector3 mPos = new Vector3(Gdx.input.getX(), Gdx.input.getY(), 0);
-                hud.getViewport().unproject(mPos);
-
-                Rectangle[] huds = hud.getSlotHitboxes();
-                for (int i = 0; i < 6; i++) {
-                    if (huds[i].contains(mPos.x, mPos.y)) {
-                        Item itemToSell = player.getInventory()[i];
-                        if (itemToSell != null) {
-                            // Sprzedajemy za połowę ceny zakupu
-                            int refund = itemToSell.price / 2;
-                            player.addGold(refund);
-                            player.removeItem(i);
-                            System.out.println("Sprzedano: " + itemToSell.name + " za " + refund + " G");
-                        }
-                    }
-                }
-            }
-            // Zamykanie sklepu klawiszem E lub ESC
-            if (Gdx.input.isKeyJustPressed(Input.Keys.E) || Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
-                shopUI.setOpen(false);
-                showMessage = false; // Ukrywamy wiadomość powitalną sprzedawcy
+        } else {
+            if (mode == GameMode.SHOP) {
+                handleShopInput();
+            } else if (mode == GameMode.PLAYING) {
+                updateWorld(delta);
+            } else if (mode == GameMode.MESSAGE) {
+                handleMessageInput();
             }
         }
-        // 3. LOGIKA ŚWIATA GRY (Działa tylko, gdy sklep jest zamknięty)
-        else {
-            player.update(delta, mapHandler); // Ruch i kolizje
 
-            if (Gdx.input.isKeyJustPressed(Input.Keys.E)) {
-                if (showMessage) {
-                    showMessage = false;
-                    activeNPC = null;
-                } else {
-                    Rectangle interactionArea = new Rectangle(player.getBounds().x - 30, player.getBounds().y - 30, 76, 76);
+        // 2. Rysowanie (Renderer)
+        renderer.render(delta, mapHandler, player, hud, inventoryUI, shopUI, dialogUI);
+    }
 
-                    // Quest z mieczem
-                    if (questStarted && !hasSword) {
-                        if (mapHandler.pickUpItem(interactionArea, "miecz")) {
-                            hasSword = true;
-                            TextureRegion swordIcon = new TextureRegion(iconsTexture, 0, 162, 32, 32); // Ikona miecza
-                            player.addItem(new Item("Stary Miecz", swordIcon, "WEAPON", 0));
-                            currentMessage = "Znalazles Stary Miecz!";
-                            showMessage = true;
-                            return;
-                        }
-                    }
+    private boolean handleGlobalInput() {
+        // 1. Sprawdzamy, czy wciśnięto ESC lub E
+        if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE) || Gdx.input.isKeyJustPressed(Input.Keys.E)) {
 
-                    // Sprawdzanie znaków lub NPC
-                    String signText = mapHandler.getSignText(interactionArea);
-                    if (signText != null) {
-                        currentMessage = signText;
-                        isNPCMessage = false;
-                        showMessage = true;
-                    } else {
-                        rpg.game.entities.NPC npc = mapHandler.getNPCAt(interactionArea);
-                        if (npc != null) {
-                            activeNPC = npc;
-                            isNPCMessage = true;
-                            showMessage = true;
+            // Jeśli rozmawiamy z NPC, zamykamy okienko dialogowe (działa na ESC i na E)
+            if (mode == GameMode.MESSAGE && dialogUI.isVisible()) {
+                hideMessage();
+                return true;
+            }
 
-                            if ("sprzedawca".equals(npc.getType())) {
-                                currentMessage = "Witaj w moim sklepie! ";
-                                shopUI.setOpen(true); // Otwieramy okno sklepu
-                            } else if ("dziadek".equals(npc.getType())) {
-                                // Logika dziadka
-                                if (!questStarted) {
-                                    currentMessage = "W lesie zgubilem Stary Miecz... \nznajdz go, a bedzie Twoj!";
-                                    questStarted = true;
-                                } else if (!hasSword) {
-                                    currentMessage = "Nadal go nie znalazles? Szukaj na zachodzie!";
-                                } else {
-                                    currentMessage = "Widze, ze masz moj miecz. Uwazaj na siebie!";
-                                }
-                            } else {
-                                currentMessage = npc.getMessage();
-                            }
-                        }
-                    }
+            // Poniższe okna chcemy zamykać TYLKO klawiszem ESCAPE
+            if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
+                if (mode == GameMode.SHOP) {
+                    closeShop();
+                    return true;
+                } else if (mode == GameMode.INVENTORY) {
+                    toggleInventory();
+                    return true;
+                } else if (mode == GameMode.PLAYING) {
+                    // Jeśli gracz biega po mapie i wciśnie ESC, wychodzimy do Menu
+                    game.setScreen(new MainMenuScreen(game));
+                    dispose();
+                    return true;
                 }
             }
         }
 
-        // 4. Logika Portali (Zmiana mapy)
-        if (portal != null) {
-            String nextMap = portal.getProperties().get("cel", String.class);
-            if ("maps/villageLocation.tmx".equals(nextMap) && !hasSword) {
-                currentMessage = "Nie mozesz isc dalej bez broni!";
-                isNPCMessage = false;
-                showMessage = true;
-            } else if (nextMap != null) {
-                Float sx = portal.getProperties().get("spawnX", Float.class);
-                Float sy = portal.getProperties().get("spawnY", Float.class);
-                mapHandler.dispose();
-                mapHandler = new MapHandler(nextMap);
-                if (sx != null && sy != null) player.teleport(sx, sy);
-            }
+        // 2. Obsługa Ekwipunku pod klawiszem "I"
+        if (Gdx.input.isKeyJustPressed(Input.Keys.I) && (mode == GameMode.PLAYING || mode == GameMode.INVENTORY)) {
+            toggleInventory();
+            return true;
         }
 
-        // 5. RENDERING ŚWIATA (Mapa i Postacie)
-        mapHandler.updateCamera(player.getCenterX(), player.getCenterY());
-        ScreenUtils.clear(0f, 0f, 0f, 1f);
-        mapHandler.renderBackground();
+        return false;
+    }
 
-        game.batch.setProjectionMatrix(mapHandler.getCamera().combined);
-        game.batch.begin();
-        mapHandler.drawNPCs(game.batch);
-        player.draw(game.batch);
-        game.batch.end();
-        mapHandler.renderForeground();
+    private void handleShopInput() {
+        Vector3 mousePos = new Vector3(Gdx.input.getX(), Gdx.input.getY(), 0);
+        hud.getViewport().unproject(mousePos);
 
-        // 6. RENDERING INTERFEJSU (Zawsze na wierzchu)
-        hud.draw(game.batch, player);
-
-        // Rysowanie okna sklepu (Gdy otwarte)
-        if (shopUI.isOpen()) {
-            game.batch.setProjectionMatrix(hud.getViewport().getCamera().combined); // Używamy kamery UI
-            game.batch.begin();
-            // Centrowanie sklepu na ekranie
-            float shopX = (hud.getViewport().getWorldWidth() - 400) / 2f;
-            float shopY = (hud.getViewport().getWorldHeight() - 520) / 2f;
-            shopUI.draw(game.batch, shopX, shopY);
-            game.batch.end();
+        if (Gdx.input.isButtonJustPressed(com.badlogic.gdx.Input.Buttons.LEFT)) {
+            shopController.handleBuyAction(mousePos, player);
         }
 
-        // Rysowanie dymków dialogowych
-        if (showMessage && currentMessage != null) {
-            game.batch.getProjectionMatrix().setToOrtho2D(0, 0, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
-            game.batch.begin();
-            NinePatchDrawable currentDrawer = isNPCMessage ? npcBoxDrawer : dialogBoxDrawer;
-            BitmapFont currentFont = isNPCMessage ? npcFont : font;
-
-            float boxWidth = isNPCMessage ? 350 : 600;
-            layout.setText(currentFont, currentMessage, currentFont.getColor(), boxWidth - 40, Align.center, true);
-            float boxHeight = Math.max(layout.height + (isNPCMessage ? 170f : 250f), 130f);
-
-            float x, y;
-            if (isNPCMessage && activeNPC != null) {
-                com.badlogic.gdx.math.Vector3 screenPos = new com.badlogic.gdx.math.Vector3(activeNPC.getBounds().x + 16, activeNPC.getBounds().y + 32, 0);
-                mapHandler.getCamera().project(screenPos);
-                x = screenPos.x - (boxWidth / 2f);
-                y = screenPos.y + 10;
-            } else {
-                x = (Gdx.graphics.getWidth() - boxWidth) / 2f;
-                y = 80;
-            }
-
-            currentDrawer.draw(game.batch, x, y, boxWidth, boxHeight);
-            currentFont.draw(game.batch, layout, x + 20, y + (boxHeight / 2f) + (layout.height / 2f));
-            game.batch.end();
+        if (Gdx.input.isButtonJustPressed(com.badlogic.gdx.Input.Buttons.RIGHT)) {
+            shopController.handleSellAction(mousePos, player);
         }
+
+        if (Gdx.input.isKeyJustPressed(com.badlogic.gdx.Input.Keys.E)) {
+            closeShop();
+        }
+    }
+
+    private void handleMessageInput() {
+        if (Gdx.input.isKeyJustPressed(Input.Keys.E)) {
+            hideMessage();
+        }
+    }
+
+    private void updateWorld(float delta) {
+        playerController.update(player, delta, mapHandler);
+
+        if (Gdx.input.isKeyJustPressed(Input.Keys.E)) {
+            // Zamiast wielkiego interact(), wywołujemy kontroler!
+            interactionController.handleInteraction(player, mapHandler);
+        }
+
+        portalController.checkPortals(player, mapHandler);
+    }
+
+    public void openShop() {
+        shopUI.setOpen(true);
+        mode = GameMode.SHOP;
+    }
+
+    public void closeShop() {
+        shopUI.setOpen(false);
+        hideMessage();
+    }
+
+    private void toggleInventory() {
+        inventoryUI.toggleVisibility();
+        if (inventoryUI.isVisible()) {
+            mode = GameMode.INVENTORY;
+            inventoryUI.refresh(player); // Odświeżamy siatkę przed pokazaniem!
+            Gdx.input.setInputProcessor(inventoryUI.getStage()); // GameScreen zarządza inputem
+        } else {
+            mode = GameMode.PLAYING;
+            Gdx.input.setInputProcessor(null); // Zwracamy sterowanie grze
+        }
+    }
+
+    public void showConversation(String text, DialogOption... options) {
+        dialogUI.show(text, options);
+        mode = GameMode.MESSAGE;
+        // KLUCZOWE: Stage musi stać się procesorem wejścia, by przyciski działały!
+        Gdx.input.setInputProcessor(dialogUI.getStage());
+    }
+
+    public void hideMessage() {
+        dialogUI.hide();
+        mode = GameMode.PLAYING;
+        // Oddajemy sterowanie do gry (null oznacza brak procesora UI, czyli wracają klawisze)
+        Gdx.input.setInputProcessor(null);
+    }
+
+    public void changeMap(String mapPath, Float spawnX, Float spawnY) {
+        mapHandler.dispose();
+        mapHandler = new MapHandler(mapPath);
+        if (spawnX != null && spawnY != null) {
+            player.teleport(spawnX, spawnY);
+        }
+        hideMessage();
+    }
+
+    public Texture getIconsTexture() { return iconsTexture; }
+    public DialogUI getDialogUI() { return dialogUI; }
+    public void setMode(GameMode mode) { this.mode = mode; }
+    public QuestState getQuestState() {
+        return questState;
     }
 
     @Override
@@ -253,6 +223,9 @@ public class GameScreen implements Screen {
         if (hud != null) {
             hud.resize(width, height);
         }
+
+        inventoryUI.resize(width, height);
+        dialogUI.resize(width, height);
     }
 
     @Override
@@ -260,9 +233,10 @@ public class GameScreen implements Screen {
         mapHandler.dispose();
         player.dispose();
         hud.dispose();
-        font.dispose();
-        if (rawDialogTexture != null) rawDialogTexture.dispose();
+        if (shopSheet != null) shopSheet.dispose();
         if (iconsTexture != null) iconsTexture.dispose();
+        inventoryUI.dispose();
+        dialogUI.dispose();
     }
 
     // Pozostałe metody wymagane przez interfejs Screen
