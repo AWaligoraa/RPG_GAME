@@ -132,11 +132,16 @@ public class GameScreen implements Screen {
         hud.getViewport().unproject(mousePos);
 
         if (Gdx.input.isButtonJustPressed(com.badlogic.gdx.Input.Buttons.LEFT)) {
+
+            if (shopUI.getCloseHitbox().contains(mousePos.x, mousePos.y)) {
+                closeShop();
+                return;
+            }
             shopController.handleBuyAction(mousePos, player);
         }
 
         if (Gdx.input.isButtonJustPressed(com.badlogic.gdx.Input.Buttons.RIGHT)) {
-            shopController.handleSellAction(mousePos, player);
+            shopController.handleSellAction(mousePos, player, inventoryUI);
         }
 
         if (Gdx.input.isKeyJustPressed(com.badlogic.gdx.Input.Keys.E)) {
@@ -162,8 +167,13 @@ public class GameScreen implements Screen {
     }
 
     public void openShop() {
+        // Przed otwarciem sklepu upewniamy się, że plecak jest zamknięty
+        if (inventoryUI.isVisible()) {
+            inventoryUI.toggleVisibility();
+        }
         shopUI.setOpen(true);
         mode = GameMode.SHOP;
+        Gdx.input.setInputProcessor(null); // Sklep używa bezpośrednio Gdx.input
     }
 
     public void closeShop() {
@@ -172,14 +182,18 @@ public class GameScreen implements Screen {
     }
 
     private void toggleInventory() {
+        // Jeśli sklep jest otwarty, blokujemy otwarcie plecaka
+        if (mode == GameMode.SHOP) return;
+
         inventoryUI.toggleVisibility();
         if (inventoryUI.isVisible()) {
             mode = GameMode.INVENTORY;
-            inventoryUI.refresh(player); // Odświeżamy siatkę przed pokazaniem!
-            Gdx.input.setInputProcessor(inventoryUI.getStage()); // GameScreen zarządza inputem
+            inventoryUI.refresh(player);
+            // KLUCZOWE: Ustawiamy procesor, aby ClickListener w plecaku działał
+            Gdx.input.setInputProcessor(inventoryUI.getStage());
         } else {
             mode = GameMode.PLAYING;
-            Gdx.input.setInputProcessor(null); // Zwracamy sterowanie grze
+            Gdx.input.setInputProcessor(null);
         }
     }
 

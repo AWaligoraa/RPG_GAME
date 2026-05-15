@@ -1,6 +1,8 @@
 package rpg.game.renderers;
 
+import com.badlogic.gdx.Gdx; // NOWY IMPORT
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.math.Vector3; // NOWY IMPORT
 import com.badlogic.gdx.utils.ScreenUtils;
 import rpg.game.entities.Player;
 import rpg.game.ui.DialogUI;
@@ -53,7 +55,13 @@ public class GameRenderer {
         if (shopUI.isOpen()) {
             float shopX = (hud.getViewport().getWorldWidth() - 400) / 2f;
             float shopY = (hud.getViewport().getWorldHeight() - 520) / 2f;
-            shopUI.draw(batch, shopX, shopY);
+
+            // NOWE: Pobieramy pozycję kursorą myszy i dopasowujemy ją do Viewportu HUDa
+            Vector3 mousePos = new Vector3(Gdx.input.getX(), Gdx.input.getY(), 0);
+            hud.getViewport().unproject(mousePos);
+
+            // NOWE: Przekazujemy mousePos do metody draw w sklepie
+            shopUI.draw(batch, shopX, shopY, mousePos);
         }
 
         batch.end();

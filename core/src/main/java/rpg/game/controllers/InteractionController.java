@@ -32,7 +32,7 @@ public class InteractionController {
         if (qs.isGrandfatherTalked() && !qs.isSwordFound() && mapHandler.pickUpItem(interactionArea, "miecz")) {
             qs.setSwordFound(true);
             TextureRegion swordIcon = new TextureRegion(gameScreen.getIconsTexture(), 0, 162, 32, 32);
-            player.getInventory().addItem(new Item("Stary Miecz", swordIcon, "WEAPON", 0));
+            player.getInventory().addItem(new Item("Stary Miecz", swordIcon, "WEAPON", 0, 5));
             gameScreen.showConversation(
                 "Znalazles Stary Miecz!",
                 new DialogOption("OK", () -> gameScreen.hideMessage())
