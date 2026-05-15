@@ -1,9 +1,11 @@
 package rpg.game.controllers;
 
 import com.badlogic.gdx.math.Vector3;
+import rpg.game.entities.Inventory;
 import rpg.game.entities.Item;
 import rpg.game.entities.Player;
 import rpg.game.ui.Hud;
+import rpg.game.ui.InventoryUI;
 import rpg.game.ui.ShopUI;
 
 public class ShopController {
@@ -17,9 +19,28 @@ public class ShopController {
     }
 
     public void handleBuyAction(Vector3 mousePos, Player player) {
-        for (int i = 0; i < shopUI.getItemsForSale().size; i++) {
+        // 1. Sprawdzamy czy gracz kliknął zmianę strony
+        if (shopUI.getNextBtnHitbox().contains(mousePos.x, mousePos.y)) {
+            shopUI.nextPage();
+            return; // Zmieniono stronę, przerywamy kupowanie
+        }
+        if (shopUI.getPrevBtnHitbox().contains(mousePos.x, mousePos.y)) {
+            shopUI.prevPage();
+            return; // Zmieniono stronę, przerywamy kupowanie
+        }
+
+        // 2. Logika kupowania z uwzględnieniem obecnej strony
+        int startIndex = shopUI.getCurrentPage() * 6;
+
+        for (int i = 0; i < 6; i++) {
+            int actualItemIndex = startIndex + i;
+
+            // Zabezpieczenie: jeśli na ostatniej stronie jest mniej niż 6 przedmiotów
+            if (actualItemIndex >= shopUI.getItemsForSale().size) break;
+
             if (shopUI.getBuyHitboxes()[i].contains(mousePos.x, mousePos.y)) {
-                Item item = shopUI.getItemsForSale().get(i);
+                // Pobieramy przedmiot z WŁAŚCIWEGO miejsca na pełnej liście
+                Item item = shopUI.getItemsForSale().get(actualItemIndex);
 
                 if (player.getGold() >= item.price) {
                     if (player.getInventory().addItem(item)) {
@@ -35,17 +56,25 @@ public class ShopController {
         }
     }
 
-    public void handleSellAction(Vector3 mousePos, Player player) {
+    public void handleSellAction(Vector3 mousePos, Player player, InventoryUI invUI) {
+        // Sprawdzamy TYLKO 6 slotów paska HUD
         for (int i = 0; i < 6; i++) {
+            // Rectangle.contains() działa poprawnie z unprojected mousePos
             if (hud.getSlotHitboxes()[i].contains(mousePos.x, mousePos.y)) {
-                Item itemToSell = player.getInventory().getItem(i);
-                if (itemToSell != null) {
-                    int refund = itemToSell.price / 2;
-                    player.addGold(refund);
-                    player.getInventory().removeItem(i);
-                    System.out.println("Sprzedano: " + itemToSell.name + " za " + refund + " G");
-                }
+                sellItem(i, player);
+                return;
             }
+        }
+        // Usunęliśmy sprawdzanie invUI, bo chcesz, żeby nie działało w sklepie
+    }
+
+    private void sellItem(int slotIndex, Player player) {
+        Item itemToSell = player.getInventory().getItem(slotIndex);
+        if (itemToSell != null) {
+            int refund = itemToSell.price / 2;
+            player.addGold(refund);
+            player.getInventory().removeItem(slotIndex);
+            System.out.println("Sprzedano z slotu " + slotIndex + ": " + itemToSell.name);
         }
     }
 }
