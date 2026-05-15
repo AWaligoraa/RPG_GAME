@@ -32,7 +32,7 @@ public class Player {
     private int gold = 67;
     private int hp = 50;
     private int maxHp = 100;
-    private int exp = 20;
+    private int exp = 100;
     private int requiredExp = 100;
 
     private enum Direction { UP, DOWN, LEFT, RIGHT }
