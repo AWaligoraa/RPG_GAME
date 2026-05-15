@@ -11,6 +11,7 @@ import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
 import rpg.game.entities.Item;
 import rpg.game.entities.Player;
+import com.badlogic.gdx.math.Rectangle;
 
 public class Hud {
     private Texture panelDrewno;
@@ -26,6 +27,7 @@ public class Hud {
     private Texture iconsSheet;
     private BitmapFont font;
     private Viewport viewport;
+    private Rectangle[] slotHitboxes;
 
     //USTAWIENIA SKALOWANIA
     private static final float SCALE_FACTOR = 1.2f;
@@ -62,6 +64,11 @@ public class Hud {
 
         iconsSheet = new Texture("ui/Icons.png");
 
+        slotHitboxes = new Rectangle[6];
+        for (int i = 0; i < 6; i++) {
+            slotHitboxes[i] = new Rectangle();
+        }
+
         font = new BitmapFont();
         font.setColor(Color.WHITE);
 
@@ -95,9 +102,11 @@ public class Hud {
             float x = hotbarX + i * (slotSize + slotPadding);
             batch.draw(slotRegion, x, 10, slotSize, slotSize);
 
+            // AKTUALIZACJA HITBOXA (dodaj tę linię):
+            slotHitboxes[i].set(x, 10, slotSize, slotSize);
+
             Item item = player.getInventory()[i];
             if (item != null) {
-                // Rysujemy ikonę nieco mniejszą niż slot, żeby pasowała do ramki
                 batch.draw(item.icon, x + 4, 12, slotSize - 8, slotSize - 8);
             }
         }
@@ -161,5 +170,12 @@ public class Hud {
         expVial.dispose();
         shopSheet.dispose();
         font.dispose();
+    }
+    public Viewport getViewport() {
+        return viewport;
+    }
+
+    public Rectangle[] getSlotHitboxes() {
+        return slotHitboxes;
     }
 }

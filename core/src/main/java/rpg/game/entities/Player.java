@@ -29,7 +29,7 @@ public class Player {
     private float x;
     private float y;
     private float speed = 360f;
-    private int gold = 67;
+    private int gold = 2137;
     private int hp = 50;
     private int maxHp = 100;
     private int exp = 100;
@@ -147,5 +147,18 @@ public class Player {
             }
         }
         return false;
+    }
+    public void removeGold(int amount) {
+        this.gold -= amount;
+    }
+
+    public void addGold(int amount) {
+        this.gold += amount;
+    }
+
+    public void removeItem(int slot) {
+        if (slot >= 0 && slot < inventory.length) {
+            inventory[slot] = null;
+        }
     }
 }
