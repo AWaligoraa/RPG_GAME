@@ -49,7 +49,7 @@ public class GameScreen implements Screen {
     private java.util.List<Orc> orcList;
     private Texture orcIdleTex, orcWalkTex, orcAttackTex, orcDeathTex;
     private float spawnTimer = 0f;
-    private final float SPAWN_INTERVAL = 10f; // Co ile sekund
+    private final float SPAWN_INTERVAL = 15f; // Co ile sekund
     private final int MAX_ORCS = 10;
 
     public GameScreen(MyGDXGame game) {
@@ -84,7 +84,6 @@ public class GameScreen implements Screen {
 
     @Override
     public void render(float delta) {
-        // 1. Logika i Input (Kontrolery)
         if (handleGlobalInput()) {
             if (game.getScreen() != this) {
                 return;
@@ -129,7 +128,6 @@ public class GameScreen implements Screen {
             }
         }
 
-        // 2. Obsługa Ekwipunku pod klawiszem "I"
         if (Gdx.input.isKeyJustPressed(Input.Keys.I) && (mode == GameMode.PLAYING || mode == GameMode.INVENTORY)) {
             toggleInventory();
             return true;
@@ -276,8 +274,7 @@ public class GameScreen implements Screen {
 
     @Override
     public void resize(int width, int height) {
-        // Dostosowanie kamery do rozmiaru okna
-        // Dostosowanie kamery mapy
+
         mapHandler.resize(width, height);
 
         // Kluczowe: Dostosowanie HUD-a

@@ -6,10 +6,6 @@ public class QuestState {
     private boolean swordFound = true;
     private boolean completed = true;
 
-    // Tutaj w przyszłości dodasz kolejne zadania, np:
-    // private int ratsKilled = 0;
-    // private boolean bossDefeated = false;
-
     // Gettery i Settery
     public boolean isGrandfatherTalked() { return grandfatherTalked; }
     public void setGrandfatherTalked(boolean talked) { this.grandfatherTalked = talked; }

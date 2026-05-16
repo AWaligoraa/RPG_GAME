@@ -38,6 +38,8 @@ public class Orc {
     private float attackRadius = 45f;
     private float roamTimer = 0f;
     private float roamDirX = 0f, roamDirY = 0f;
+    private boolean hasDealtDamageThisAttack = false;
+    private static final float AXE_REACH = 36f;
 
     // Tablice animacji (po 4 kierunki dla każdej akcji)
     private Animation<TextureRegion>[] idleAnimations = new Animation[4];
@@ -53,7 +55,6 @@ public class Orc {
         this.y = startY;
         this.bounds = new Rectangle(x, y, HITBOX_W, HITBOX_H);
 
-        // Ładujemy animacje - kod sam obliczy ile klatek ma arkusz na podstawie FRAME_SIZE
         loadAnimations(idleTex, idleAnimations, FRAME_SIZE, 0.15f);
         loadAnimations(walkTex, walkAnimations, FRAME_SIZE, 0.1f);
         loadAnimations(attackTex, attackAnimations, FRAME_SIZE, 0.12f);
@@ -65,9 +66,8 @@ public class Orc {
         int rows = tex.getHeight() / frameSize;
         TextureRegion[][] tmp = TextureRegion.split(tex, frameSize, frameSize);
 
-        // Rzędy: 0-Dół, 1-Góra, 2-Lewo, 3-Prawo
         for (int dir = 0; dir < 4; dir++) {
-            if (dir >= rows) break; // Zabezpieczenie przed błędem, gdyby arkusz był za mały
+            if (dir >= rows) break;
 
             TextureRegion[] frames = new TextureRegion[cols];
             for (int i = 0; i < cols; i++) {
@@ -98,7 +98,6 @@ public class Orc {
             stateTime = 0f;
             player.addGold(15);
         } else {
-            // Gdy dostanie cios z pleców, od razu zwraca na Ciebie uwagę
             roamTimer = 0;
         }
     }
@@ -106,7 +105,6 @@ public class Orc {
     public void update(float delta, Player player, MapHandler mapHandler) {
         stateTime += delta;
 
-        // Zmniejszamy czas oczekiwania na kolejny atak
         if (attackCooldown > 0) {
             attackCooldown -= delta;
         }
@@ -121,6 +119,43 @@ public class Orc {
 
         if (currentState == State.ATTACKING) {
             int dirIndex = getDirIndex(currentDirection);
+
+            int currentFrameIndex = attackAnimations[dirIndex].getKeyFrameIndex(stateTime);
+
+            if (currentFrameIndex == 4 && !hasDealtDamageThisAttack) {
+
+                Rectangle orcAxeBox = new Rectangle(bounds);
+
+                switch (currentDirection) {
+                    case UP:
+                        orcAxeBox.height += AXE_REACH;
+                        break;
+                    case DOWN:
+                        orcAxeBox.y -= AXE_REACH;
+                        orcAxeBox.height += AXE_REACH;
+                        break;
+                    case LEFT:
+                        orcAxeBox.x -= AXE_REACH;
+                        orcAxeBox.width += AXE_REACH;
+                        break;
+                    case RIGHT:
+                        orcAxeBox.width += AXE_REACH;
+                        break;
+                }
+
+                if (orcAxeBox.overlaps(player.getBounds())) {
+                    player.takeDamage(5);
+                    // Odkomentowany i poprawiony komunikat o trafieniu:
+                    System.out.println("Ork trafił Cię toporem! (Brak uniku)");
+                } else {
+                    // Komunikat o udanym uniku:
+                    System.out.println("Ork chybił! (Zrobiłeś unik)");
+                }
+
+                hasDealtDamageThisAttack = true;
+            }
+
+            // 3. Koniec animacji
             if (attackAnimations[dirIndex].isAnimationFinished(stateTime)) {
                 currentState = State.IDLE;
                 attackCooldown = 1.5f;
@@ -129,7 +164,6 @@ public class Orc {
             }
         }
 
-        // --- SZTUCZNA INTELIGENCJA (AI) ---
         float playerCenterX = player.getCenterX();
         float playerCenterY = player.getCenterY();
         float orcCenterX = x + HITBOX_W / 2f;
@@ -142,7 +176,9 @@ public class Orc {
         if (distance < attackRadius && attackCooldown <= 0) {
             currentState = State.ATTACKING;
             stateTime = 0f;
+            hasDealtDamageThisAttack = false;
 
+            // Ustawienie kierunku ataku na podstawie pozycji gracza
             if (Math.abs(playerCenterX - orcCenterX) > Math.abs(playerCenterY - orcCenterY)) {
                 currentDirection = (playerCenterX < orcCenterX) ? Direction.LEFT : Direction.RIGHT;
             } else {
@@ -151,16 +187,25 @@ public class Orc {
             return;
 
         } else if (distance < chaseRadius) {
-            // GRACZ BLISKO -> GONIMY GO!
             currentState = State.WALKING;
-            if (playerCenterX < orcCenterX) dx = -1;
-            else if (playerCenterX > orcCenterX) dx = 1;
 
-            if (playerCenterY < orcCenterY) dy = -1;
-            else if (playerCenterY > orcCenterY) dy = 1;
+            float threshold = 10f;
+
+            // Obliczamy różnicę pozycji
+            float diffX = playerCenterX - orcCenterX;
+            float diffY = playerCenterY - orcCenterY;
+
+            // Decydujemy o ruchu X
+            if (Math.abs(diffX) > threshold) {
+                dx = (diffX < 0) ? -1 : 1;
+            }
+
+            // Decydujemy o ruchu Y
+            if (Math.abs(diffY) > threshold) {
+                dy = (diffY < 0) ? -1 : 1;
+            }
 
         } else {
-            // GRACZ DALEKO -> LOSOWY SPACER
             roamTimer -= delta;
             if (roamTimer <= 0) {
                 roamTimer = 1f + (float)Math.random() * 2f;
@@ -172,9 +217,10 @@ public class Orc {
             currentState = (dx == 0 && dy == 0) ? State.IDLE : State.WALKING;
         }
 
-        // Normalizacja ruchu i obrót postaci podczas chodzenia
         if (dx != 0 || dy != 0) {
-            if (Math.abs(dx) > Math.abs(dy)) {
+
+
+            if (Math.abs(dx) >= Math.abs(dy)) {
                 currentDirection = (dx < 0) ? Direction.LEFT : Direction.RIGHT;
             } else {
                 currentDirection = (dy < 0) ? Direction.DOWN : Direction.UP;
@@ -185,7 +231,6 @@ public class Orc {
             dy = (dy / length) * speed * delta;
         }
 
-        // --- KOLIZJE Z MAPĄ ---
         if (dx != 0) {
             x += dx;
             bounds.set(x, y, HITBOX_W, HITBOX_H);

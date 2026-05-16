@@ -80,7 +80,7 @@ public class Player {
         TextureRegion[] frames = new TextureRegion[frameCount];
 
         for (int i = 0; i < frameCount; i++) {
-            frames[i] = tmp[0][i]; // Pobieramy całe 96x80
+            frames[i] = tmp[0][i];
         }
         return new Animation<>(duration, frames);
     }
@@ -136,11 +136,6 @@ public class Player {
         boolean looping = (currentState != State.ATTACKING);
         TextureRegion currentFrame = animations[actionIndex][dirIndex].getKeyFrame(stateTime, looping);
 
-        // =====================================================================
-        // MAGIA PRZESUNIĘCIA RENDEROWANIA:
-        // Centrujemy duży obrazek 96x80 idealnie nad logicznym kafelkiem 32x32.
-        // Od poziomej pozycji odejmujemy 32px, a od pionowej 23px (bo tyle wynosi puste tło pod stopami).
-        // =====================================================================
         float drawX = x - 32f;
         float drawY = y - 23f;
 
@@ -211,4 +206,17 @@ public class Player {
     }
 
     public Direction getCurrentDirection() { return currentDirection; }
+
+    public void takeDamage(int dmg) {
+        if (this.hp <= 0) return;
+
+        this.hp -= dmg;
+        if (this.hp < 0) this.hp = 0;
+
+        System.out.println("Otrzymałeś " + dmg + " DMG! Twoje HP: " + this.hp + "/" + this.maxHp);
+
+        if (this.hp <= 0) {
+            System.out.println("Zginąłeś! Gra skończona (Game Over).");
+        }
+    }
 }
