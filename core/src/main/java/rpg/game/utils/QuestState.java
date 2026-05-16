@@ -2,9 +2,9 @@ package rpg.game.utils;
 
 public class QuestState {
     // Zadanie z dziadkiem
-    private boolean grandfatherTalked = false;
-    private boolean swordFound = false;
-    private boolean completed = false;
+    private boolean grandfatherTalked = true;
+    private boolean swordFound = true;
+    private boolean completed = true;
 
     // Tutaj w przyszłości dodasz kolejne zadania, np:
     // private int ratsKilled = 0;

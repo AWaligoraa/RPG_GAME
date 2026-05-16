@@ -24,7 +24,8 @@ public class GameRenderer {
                        Hud hud,
                        InventoryUI invUI,
                        ShopUI shopUI,
-                       DialogUI dialogUI) {
+                       DialogUI dialogUI,
+                       java.util.List<rpg.game.entities.Orc> orcList) {
 
         // 1. Przygotowanie kamery i czyszczenie ekranu
         map.updateCamera(player.getCenterX(), player.getCenterY());
@@ -37,6 +38,9 @@ public class GameRenderer {
         batch.begin();
         map.drawNPCs(batch);
         player.draw(batch);
+        for (rpg.game.entities.Orc orc : orcList) {
+            orc.draw(batch);
+        }
         batch.end();
 
         map.renderForeground();

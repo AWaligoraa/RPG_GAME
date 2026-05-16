@@ -18,6 +18,8 @@ public class MapHandler {
     private float mapWidth, mapHeight;
     private int[] bgLayers, fgLayers;
 
+    private String currentMapPath;
+
     // Pod-moduły
     private final CollisionMap collisionMap = new CollisionMap();
     private final NpcManager npcManager = new NpcManager();
@@ -25,6 +27,7 @@ public class MapHandler {
 
     public MapHandler(String mapPath) {
         tiledMap = new TmxMapLoader().load(mapPath);
+        this.currentMapPath = mapPath;
         mapRenderer = new OrthogonalTiledMapRenderer(tiledMap, 1f);
 
         int tileW = tiledMap.getProperties().get("tilewidth", Integer.class);
@@ -84,4 +87,7 @@ public class MapHandler {
     public OrthographicCamera getCamera() { return camera; }
     public float getMapWidth() { return mapWidth; }
     public float getMapHeight() { return mapHeight; }
+    public String getCurrentMapPath() {
+        return currentMapPath;
+    }
 }

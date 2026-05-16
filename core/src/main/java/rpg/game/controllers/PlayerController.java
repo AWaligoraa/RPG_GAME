@@ -6,20 +6,44 @@ import rpg.game.entities.Player;
 import rpg.game.utils.Direction;
 import rpg.game.world.MapHandler;
 
+import static rpg.game.utils.Direction.*;
+
 public class PlayerController {
 
-    public void update(Player player, float delta, MapHandler mapHandler) {
+    public void update(Player player, float delta, MapHandler mapHandler, java.util.List<rpg.game.entities.Orc> orcList) {
 
         player.updateAnimationTime(delta);
 
-        // 2. Jeśli postać jest w trakcie ataku, nie pozwalamy jej chodzić ani atakować ponownie
         if (player.currentState == Player.State.ATTACKING) {
             return;
         }
 
-        // 3. SPRAWDZANIE ATAKU
         if (Gdx.input.isKeyJustPressed(Input.Keys.SPACE)) {
             player.attack();
+
+            com.badlogic.gdx.math.Rectangle attackBox = new com.badlogic.gdx.math.Rectangle(player.getBounds());
+
+            float reach = 17f;
+            switch (player.getCurrentDirection()) {
+                case UP:    attackBox.y += reach; break;
+                case DOWN:  attackBox.y -= reach; break;
+                case LEFT:  attackBox.x -= reach; break;
+                case RIGHT: attackBox.x += reach; break;
+            }
+
+            if (orcList != null) {
+                for (rpg.game.entities.Orc orc : orcList) {
+                    if (orc.currentState != rpg.game.entities.Orc.State.DYING &&
+                        orc.currentState != rpg.game.entities.Orc.State.DEAD) {
+
+                        if (attackBox.overlaps(orc.getBounds())) {
+                            int dmg = player.getDamage();
+                            orc.takeDamage(dmg, player);
+                        }
+                    }
+                }
+            }
+
             return;
         }
 
@@ -31,17 +55,17 @@ public class PlayerController {
 
         if (Gdx.input.isKeyPressed(Input.Keys.W)) {
             dy += speed;
-            player.setDirection(Direction.UP);
+            player.setDirection(UP);
             isMoving = true;
         } else if (Gdx.input.isKeyPressed(Input.Keys.S)) {
             dy -= speed;
-            player.setDirection(Direction.DOWN);
+            player.setDirection(DOWN);
             isMoving = true;
         }
 
         if (Gdx.input.isKeyPressed(Input.Keys.A)) {
             dx -= speed;
-            player.setDirection(Direction.LEFT);
+            player.setDirection(LEFT);
             isMoving = true;
         } else if (Gdx.input.isKeyPressed(Input.Keys.D)) {
             dx += speed;
