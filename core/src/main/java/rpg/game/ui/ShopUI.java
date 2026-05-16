@@ -39,9 +39,9 @@ public class ShopUI {
 
         // --- STRONA 1: Miecze i Zbroje (indeksy 0 - 5) ---
         itemsForSale.add(new Item("Tani miecz", new TextureRegion(iconsSheet, 32, 160, 32, 32), "WEAPON", 50, 10));
-        itemsForSale.add(new Item("Mocny Miecz", new TextureRegion(iconsSheet, 64, 160, 32, 32), "WEAPON", 200, 15));
-        itemsForSale.add(new Item("Miecz Krola", new TextureRegion(iconsSheet, 96, 160, 32, 32), "WEAPON", 500, 20));
-        itemsForSale.add(new Item("Skorzana Zbroja", new TextureRegion(iconsSheet, 352, 224, 32, 32), "ARMOR", 275,20));
+        itemsForSale.add(new Item("Mocny Miecz", new TextureRegion(iconsSheet, 64, 160, 32, 32), "WEAPON", 200, 17));
+        itemsForSale.add(new Item("Miecz Krola", new TextureRegion(iconsSheet, 96, 160, 32, 32), "WEAPON", 500, 25));
+        itemsForSale.add(new Item("Skorzana Zbroja", new TextureRegion(iconsSheet, 192, 160, 32, 32), "WEAPON", 1500,50));
         itemsForSale.add(new Item("Zelazna Zbroja", new TextureRegion(iconsSheet, 128, 224, 32, 32), "ARMOR", 735, 40));
         itemsForSale.add(new Item("Pancerz Smoka", new TextureRegion(iconsSheet, 224, 224, 32, 32), "ARMOR", 1175, 60));
 

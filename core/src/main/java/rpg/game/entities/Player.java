@@ -34,11 +34,11 @@ public class Player {
     // Stan gracza
     private float x = 1080;
     private float y = 250;
-    private float speed = 360f;
-    private int gold = 2137;
-    private int hp = 50;
+    private float speed = 360;
+    private int gold = 2000;
+    private int hp = 100;
     private int maxHp = 100;
-    private int exp = 100;
+    private int exp = 30;
     private int requiredExp = 100;
 
     public State currentState = State.IDLE;
@@ -209,4 +209,6 @@ public class Player {
         }
         return 1;
     }
+
+    public Direction getCurrentDirection() { return currentDirection; }
 }
