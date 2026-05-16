@@ -8,22 +8,27 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Rectangle;
 import rpg.game.utils.Direction;
 import rpg.game.world.MapHandler;
-import rpg.game.utils.GameConfig;
 
 public class Player {
 
-    private static final int SPRITE_SIZE = 32;
-    private static final int DRAW_SIZE   = 32;
+    public enum State { IDLE, WALKING, ATTACKING }
 
+    // 1. WYMIARY RENDEROWANIA
+    private static final int FRAME_W = 96;
+    private static final int FRAME_H = 80;
+
+    // 2. WYMIARY LOGICZNE
+    private static final int LOGICAL_SIZE = 32;
+
+    // 3. HITBOX
     private static final float HITBOX_W        = 20f;
     private static final float HITBOX_H        = 16f;
-    private static final float HITBOX_OFFSET_X = (DRAW_SIZE - HITBOX_W) / 2f;
+    private static final float HITBOX_OFFSET_X = (LOGICAL_SIZE - HITBOX_W) / 2f;
     private static final float HITBOX_OFFSET_Y = 2f;
 
     // Grafika i animacje
-    private Texture walkSheet;
-    private Animation<TextureRegion> walkUp, walkDown, walkLeft, walkRight;
-    private TextureRegion idleUp, idleDown, idleLeft, idleRight;
+    private Texture[] textures = new Texture[12];
+    private Animation<TextureRegion>[][] animations;
     private float stateTime = 0f;
 
     // Stan gracza
@@ -36,37 +41,63 @@ public class Player {
     private int exp = 100;
     private int requiredExp = 100;
 
+    public State currentState = State.IDLE;
     private Direction currentDirection = Direction.DOWN;
-    private boolean isMoving = false;
 
     private final Rectangle bounds = new Rectangle();
-    private final Inventory inventory = new Inventory(); // Nowa klasa Inventory
+    private final Inventory inventory = new Inventory();
 
     public Player() {
         updateBounds();
 
-        walkSheet = new Texture(Gdx.files.internal(GameConfig.PLAYER_TEXTURE));
-        TextureRegion[][] tmp = TextureRegion.split(walkSheet, SPRITE_SIZE, SPRITE_SIZE);
+        animations = new Animation[3][4];
+        float frameDuration = 0.1f;
 
-        walkDown  = createAnimation(tmp[0], 3);
-        walkLeft  = createAnimation(tmp[1], 3);
-        walkRight = createAnimation(tmp[2], 3);
-        walkUp    = createAnimation(tmp[3], 3);
+        // Twoje ścieżki do plików graficznych
+        String[] idlePaths = {
+            "graphics/characters/idle_down.png", "graphics/characters/idle_up.png", "graphics/characters/idle_left.png", "graphics/characters/idle_right.png"
+        };
+        String[] walkPaths = {
+            "graphics/characters/run_down.png", "graphics/characters/run_up.png", "graphics/characters/run_left.png", "graphics/characters/run_right.png"
+        };
+        String[] attackPaths = {
+            "graphics/characters/attack1_down.png", "graphics/characters/attack1_up.png", "graphics/characters/attack1_left.png", "graphics/characters/attack1_right.png"
+        };
 
-        idleDown  = tmp[0][0];
-        idleLeft  = tmp[1][0];
-        idleRight = tmp[2][0];
-        idleUp    = tmp[3][0];
+        int texIndex = 0;
+        for (int dir = 0; dir < 4; dir++) {
+            animations[0][dir] = loadAnimation(idlePaths[dir], 8, frameDuration, texIndex++);
+            animations[1][dir] = loadAnimation(walkPaths[dir], 8, frameDuration, texIndex++);
+            animations[2][dir] = loadAnimation(attackPaths[dir], 8, frameDuration, texIndex++);
+        }
     }
 
-    private Animation<TextureRegion> createAnimation(TextureRegion[] row, int frames) {
-        TextureRegion[] f = new TextureRegion[frames];
-        System.arraycopy(row, 0, f, 0, frames);
-        return new Animation<>(0.1f, f);
+    private Animation<TextureRegion> loadAnimation(String filePath, int frameCount, float duration, int texIndex) {
+        Texture texture = new Texture(Gdx.files.internal(filePath));
+        textures[texIndex] = texture;
+
+        TextureRegion[][] tmp = TextureRegion.split(texture, FRAME_W, FRAME_H);
+        TextureRegion[] frames = new TextureRegion[frameCount];
+
+        for (int i = 0; i < frameCount; i++) {
+            frames[i] = tmp[0][i]; // Pobieramy całe 96x80
+        }
+        return new Animation<>(duration, frames);
     }
 
-    // TYLKO LOGIKA FIZYKI (wywoływana przez PlayerController)
+    private int getDirIndex(Direction dir) {
+        switch (dir) {
+            case DOWN:  return 0;
+            case UP:    return 1;
+            case LEFT:  return 2;
+            case RIGHT: return 3;
+            default:    return 0;
+        }
+    }
+
     public void move(float dx, float dy, MapHandler mapHandler) {
+        if (currentState == State.ATTACKING) return;
+
         if (dx != 0) {
             x += dx;
             updateBounds();
@@ -85,9 +116,9 @@ public class Player {
             }
         }
 
-        // Blokada krawędzi mapy
-        x = Math.max(0, Math.min(x, mapHandler.getMapWidth()  - DRAW_SIZE));
-        y = Math.max(0, Math.min(y, mapHandler.getMapHeight() - DRAW_SIZE));
+        // Blokada krawędzi mapy oparta na logicznym rozmiarze 32
+        x = Math.max(0, Math.min(x, mapHandler.getMapWidth()  - LOGICAL_SIZE));
+        y = Math.max(0, Math.min(y, mapHandler.getMapHeight() - LOGICAL_SIZE));
         updateBounds();
     }
 
@@ -96,19 +127,47 @@ public class Player {
     }
 
     public void draw(SpriteBatch batch) {
-        TextureRegion frame;
-        switch (currentDirection) {
-            case UP:    frame = isMoving ? walkUp.getKeyFrame(stateTime, true)    : idleUp;    break;
-            case LEFT:  frame = isMoving ? walkLeft.getKeyFrame(stateTime, true)  : idleLeft;  break;
-            case RIGHT: frame = isMoving ? walkRight.getKeyFrame(stateTime, true) : idleRight; break;
-            default:    frame = isMoving ? walkDown.getKeyFrame(stateTime, true)  : idleDown;  break;
-        }
-        batch.draw(frame, Math.round(x), Math.round(y), DRAW_SIZE, DRAW_SIZE);
+        int actionIndex = 0;
+        if (currentState == State.WALKING) actionIndex = 1;
+        else if (currentState == State.ATTACKING) actionIndex = 2;
+
+        int dirIndex = getDirIndex(currentDirection);
+
+        boolean looping = (currentState != State.ATTACKING);
+        TextureRegion currentFrame = animations[actionIndex][dirIndex].getKeyFrame(stateTime, looping);
+
+        // =====================================================================
+        // MAGIA PRZESUNIĘCIA RENDEROWANIA:
+        // Centrujemy duży obrazek 96x80 idealnie nad logicznym kafelkiem 32x32.
+        // Od poziomej pozycji odejmujemy 32px, a od pionowej 23px (bo tyle wynosi puste tło pod stopami).
+        // =====================================================================
+        float drawX = x - 32f;
+        float drawY = y - 23f;
+
+        batch.draw(currentFrame, Math.round(drawX), Math.round(drawY), FRAME_W, FRAME_H);
     }
 
-    // Metody dla kontrolera
     public void updateAnimationTime(float delta) {
-        stateTime = isMoving ? stateTime + delta : 0f;
+        stateTime += delta;
+
+        if (currentState == State.ATTACKING) {
+            int dirIndex = getDirIndex(currentDirection);
+            if (animations[2][dirIndex].isAnimationFinished(stateTime)) {
+                currentState = State.IDLE;
+            }
+        }
+    }
+
+    public void setMoving(boolean moving) {
+        if (currentState == State.ATTACKING) return;
+        this.currentState = moving ? State.WALKING : State.IDLE;
+    }
+
+    public void attack() {
+        if (currentState != State.ATTACKING) {
+            currentState = State.ATTACKING;
+            stateTime = 0f;
+        }
     }
 
     public void teleport(float newX, float newY) {
@@ -117,15 +176,13 @@ public class Player {
         updateBounds();
     }
 
-    // Gettery i Settery
-    public float getCenterX() { return x + DRAW_SIZE / 2f; }
-    public float getCenterY() { return y + DRAW_SIZE / 2f; }
+    // Gettery centrum zwracają teraz perfekcyjny środek logicznego kafelka 32x32
+    public float getCenterX() { return x + LOGICAL_SIZE / 2f; }
+    public float getCenterY() { return y + LOGICAL_SIZE / 2f; }
     public Rectangle getBounds() { return bounds; }
     public float getSpeed() { return speed; }
 
-    public void setMoving(boolean moving) { this.isMoving = moving; }
     public void setDirection(Direction dir) { this.currentDirection = dir; }
-
     public Inventory getInventory() { return inventory; }
 
     public int getGold() { return gold; }
@@ -136,8 +193,20 @@ public class Player {
     public int getMaxHp() { return maxHp; }
     public int getExp() { return exp; }
     public int getRequiredExp() { return requiredExp; }
+    public State getCurrentState() { return currentState; }
 
     public void dispose() {
-        if (walkSheet != null) walkSheet.dispose();
+        for (Texture tex : textures) {
+            if (tex != null) tex.dispose();
+        }
+    }
+
+    public int getDamage() {
+        Item weapon = inventory.getEquipment(3);
+
+        if (weapon != null) {
+            return weapon.value;
+        }
+        return 1;
     }
 }
