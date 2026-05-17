@@ -26,10 +26,33 @@ public class NpcManager {
         for (MapObject obj : npcLayer.getObjects()) {
             if (obj instanceof RectangleMapObject) {
                 Rectangle r = ((RectangleMapObject) obj).getRectangle();
-                String msg = obj.getProperties().get("wiadomosc", String.class);
-                String typ = obj.getProperties().get("npc_typ", String.class);
 
-                TextureRegion look = "dziadek".equals(typ) ? regions[10][0] : ("sprzedawca".equals(typ) ? regions[1][0] : regions[0][0]);
+                String msg = obj.getProperties().get("wiadomosc", String.class);
+
+                String typ = obj.getProperties().get("npc_typ", String.class);
+                if (typ == null) {
+                    typ = obj.getProperties().get("npc_type", String.class);
+                }
+
+                if (typ == null) {
+                    typ = "nieznany";
+                }
+
+                // WYBIERANIE WYGLĄDU (Możesz tu łatwo podmienić numery rzędów!)
+                TextureRegion look;
+                if (typ.equalsIgnoreCase("dziadek")) {
+                    look = regions[10][0];
+                }
+                else if (typ.equalsIgnoreCase("sprzedawca")) {
+                    look = regions[1][0];
+                }
+                else if (typ.equalsIgnoreCase("tajemniczaosoba")) {
+                    look = regions[4][0];
+                }
+                else {
+                    look = regions[0][0];
+                }
+
                 npcs.add(new NPC(look, r.x, r.y, msg, typ));
             }
         }
@@ -40,7 +63,9 @@ public class NpcManager {
     }
 
     public NPC getAt(Rectangle area) {
-        for (NPC npc : npcs) if (area.overlaps(npc.getBounds())) return npc;
+        for (NPC npc : npcs) {
+            if (area.overlaps(npc.getBounds())) return npc;
+        }
         return null;
     }
 

@@ -53,11 +53,11 @@ public class InteractionController {
         // 3. Sprawdzanie NPC
         NPC npc = mapHandler.getNPCAt(interactionArea);
         if (npc != null) {
-            handleNpcInteraction(npc, qs);
+            handleNpcInteraction(npc, qs, mapHandler); // Przekazujemy mapHandler do otwarcia bramy
         }
     }
 
-    private void handleNpcInteraction(NPC npc, QuestState qs) {
+    private void handleNpcInteraction(NPC npc, QuestState qs, MapHandler mapHandler) {
         if ("sprzedawca".equals(npc.getType())) {
             gameScreen.showConversation(
                 "Witaj w moim sklepie! Chcesz obejrzec moje towary?",
@@ -93,7 +93,44 @@ public class InteractionController {
                     new DialogOption("Dzieki!", () -> gameScreen.hideMessage())
                 );
             }
-        } else {
+        }
+
+        else if ("tajemniczaosoba".equals(npc.getType())) {
+
+            if (!qs.isMysteriousPersonTalked()) {
+                gameScreen.showConversation(
+                    "Slyszalem ze most da sie przejsc tylko po wykonaniu pewnego zadania...!",
+                    new DialogOption("Powiedz mi jak", () -> {
+                        qs.setMysteriousPersonTalked(true);
+                        gameScreen.hideMessage();
+                    }),
+                    new DialogOption("Nie mam czasu", () -> gameScreen.hideMessage())
+                );
+            }
+            else if (!qs.isForestUnlocked()) {
+                gameScreen.showConversation(
+                    "Wiec jestes gotowy. Mam otworzyć dla Ciebie brame do Zarazonego Lasu?",
+                    new DialogOption("Tak, wpuść mnie!", () -> {
+                        qs.setForestUnlocked(true);
+                        mapHandler.setBramaOtwarta(true);
+
+                        gameScreen.showConversation(
+                            "Droga wolna. Obyś przeżył spotkanie z Orkami...",
+                            new DialogOption("Dzięki!", () -> gameScreen.hideMessage())
+                        );
+                    }),
+                    new DialogOption("Jeszcze się przygotuję.", () -> gameScreen.hideMessage())
+                );
+            }
+            else {
+                gameScreen.showConversation(
+                    "Widze, ze odblokowales przejscie. Uwazaj na siebie!",
+                    new DialogOption("Dzieki!", () -> gameScreen.hideMessage())
+                );
+            }
+        }
+
+        else {
             gameScreen.showConversation(
                 npc.getMessage(),
                 new DialogOption("Odejdz", () -> gameScreen.hideMessage())
