@@ -25,39 +25,42 @@ public class InteractionController {
             76, 76
         );
 
-        // Pobieramy stan zadań
         QuestState qs = gameScreen.getQuestState();
 
-        // 1. Sprawdzanie przedmiotu (Quest z mieczem)
+        // 1. Podnoszenie Miecza
         if (qs.isGrandfatherTalked() && !qs.isSwordFound() && mapHandler.pickUpItem(interactionArea, "miecz")) {
             qs.setSwordFound(true);
             TextureRegion swordIcon = new TextureRegion(gameScreen.getIconsTexture(), 0, 162, 32, 32);
             player.getInventory().addItem(new Item("Stary Miecz", swordIcon, "WEAPON", 0, 5));
+            gameScreen.showConversation("Znalazles Stary Miecz!", new DialogOption("OK", () -> gameScreen.hideMessage()));
+            return;
+        }
+
+        if (qs.isMysteriousPersonTalked() && !qs.isGateKeyFound() && mapHandler.pickUpItem(interactionArea, "klucz_brama")) {
+            qs.setGateKeyFound(true);
+            TextureRegion keyIcon = new TextureRegion(gameScreen.getIconsTexture(), 288, 352, 32, 32);
+            player.getInventory().addItem(new Item("Klucz do bramy", keyIcon, "WEAPON", 0, 0));
             gameScreen.showConversation(
-                "Znalazles Stary Miecz!",
+                "Znalazles Zardzewialy Klucz! Wroc do bramy.",
                 new DialogOption("OK", () -> gameScreen.hideMessage())
             );
             return;
         }
 
-        // 2. Sprawdzanie znaków/tabliczek
         String signText = mapHandler.getSignText(interactionArea);
         if (signText != null) {
-            gameScreen.showConversation(
-                signText,
-                new DialogOption("Zamknij", () -> gameScreen.hideMessage())
-            );
+            gameScreen.showConversation(signText, new DialogOption("Zamknij", () -> gameScreen.hideMessage()));
             return;
         }
 
-        // 3. Sprawdzanie NPC
         NPC npc = mapHandler.getNPCAt(interactionArea);
         if (npc != null) {
-            handleNpcInteraction(npc, qs, mapHandler); // Przekazujemy mapHandler do otwarcia bramy
+            handleNpcInteraction(npc, qs, mapHandler, player);
         }
     }
 
-    private void handleNpcInteraction(NPC npc, QuestState qs, MapHandler mapHandler) {
+    // ZMIANA: Dodano parametr 'Player player'
+    private void handleNpcInteraction(NPC npc, QuestState qs, MapHandler mapHandler, Player player) {
         if ("sprzedawca".equals(npc.getType())) {
             gameScreen.showConversation(
                 "Witaj w moim sklepie! Chcesz obejrzec moje towary?",
@@ -97,39 +100,51 @@ public class InteractionController {
 
         else if ("tajemniczaosoba".equals(npc.getType())) {
 
+            // ETAP 1: Zlecenie questa
             if (!qs.isMysteriousPersonTalked()) {
                 gameScreen.showConversation(
-                    "Slyszalem ze most da sie przejsc tylko po wykonaniu pewnego zadania...!",
-                    new DialogOption("Powiedz mi jak", () -> {
+                    "Moge otworzyc dla ciebie brame, ale zgubilem do niej klucz. Prawdopodobnie wypadl mi na cmentarzu na polnocy...",
+                    new DialogOption("Poszukam go.", () -> {
                         qs.setMysteriousPersonTalked(true);
                         gameScreen.hideMessage();
                     }),
-                    new DialogOption("Nie mam czasu", () -> gameScreen.hideMessage())
+                    new DialogOption("Nie mam na to czasu.", () -> gameScreen.hideMessage())
                 );
             }
+            // ETAP 2: Gracz wraca, ale nie podniósł jeszcze klucza z cmentarza
+            else if (!qs.isGateKeyFound()) {
+                gameScreen.showConversation(
+                    "I jak, znalazles klucz? Szukaj uwaznie miedzy nagrobkami na cmentarzu.",
+                    new DialogOption("Szukam dalej.", () -> gameScreen.hideMessage())
+                );
+            }
+            // ETAP 3: Otwieranie bramy i ZABIERANIE klucza
             else if (!qs.isForestUnlocked()) {
                 gameScreen.showConversation(
-                    "Wiec jestes gotowy. Mam otworzyć dla Ciebie brame do Zarazonego Lasu?",
-                    new DialogOption("Tak, wpuść mnie!", () -> {
+                    "Masz klucz! Niesamowite. Czy jestes gotow, abym otworzyl brame do Zarazonego Lasu?",
+                    new DialogOption("Tak, wpusc mnie!", () -> {
                         qs.setForestUnlocked(true);
                         mapHandler.setBramaOtwarta(true);
 
+                        // ZMIANA: Zabieramy klucz z ekwipunku gracza!
+                        player.getInventory().removeItemByName("Klucz do bramy");
+
                         gameScreen.showConversation(
-                            "Droga wolna. Obyś przeżył spotkanie z Orkami...",
-                            new DialogOption("Dzięki!", () -> gameScreen.hideMessage())
+                            "Zamek zgrzytnal i brama stoi otworem. Obys przezyl spotkanie z Orkami...",
+                            new DialogOption("Dzieki!", () -> gameScreen.hideMessage())
                         );
                     }),
-                    new DialogOption("Jeszcze się przygotuję.", () -> gameScreen.hideMessage())
+                    new DialogOption("Jeszcze sie przygotuje.", () -> gameScreen.hideMessage())
                 );
             }
+            // ETAP 4: Brama jest już dawno otwarta
             else {
                 gameScreen.showConversation(
-                    "Widze, ze odblokowales przejscie. Uwazaj na siebie!",
+                    "Brama jest otwarta. Uwazaj na siebie w tym lesie!",
                     new DialogOption("Dzieki!", () -> gameScreen.hideMessage())
                 );
             }
         }
-
         else {
             gameScreen.showConversation(
                 npc.getMessage(),

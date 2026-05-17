@@ -36,7 +36,7 @@ public class Player {
     private float y = 250;
     private float speed = 360;
     private int gold = 2000;
-    private int hp = 100;
+    private int hp = 20;
     private int maxHp = 100;
     private int exp = 30;
     private int requiredExp = 100;
@@ -218,5 +218,54 @@ public class Player {
         if (this.hp <= 0) {
             System.out.println("Zginąłeś! Gra skończona (Game Over).");
         }
+    }
+
+    public void heal(int amount) {
+        if (this.hp <= 0) return;
+
+        this.hp += amount;
+
+        if (this.hp > this.maxHp) {
+            this.hp = this.maxHp;
+        }
+
+        System.out.println("Wypito miksturę (+ " + amount + " HP)! Aktualne zdrowie: " + this.hp + "/" + this.maxHp);
+    }
+
+    public void useItem(int inventorySlotIndex) {
+        if (this.hp <= 0) return; // Martwy nie pije
+
+        Item item = this.getInventory().getItem(inventorySlotIndex);
+        if (item == null) return;
+
+        // Sprawdzamy ogólnie, czy to mikstura
+        if (item.getType().equals("POTION")) {
+
+            int healAmount = 0;
+            String itemNameLower = item.getName().toLowerCase();
+
+            // 1. MAŁA MIKSTURA (np. leczy 20 HP)
+            if (itemNameLower.contains("Mala") || itemNameLower.contains("mala")) {
+                healAmount = 20;
+            }
+            // 2. ŚREDNIA MIKSTURA (np. leczy 50 HP)
+            else if (itemNameLower.contains("Srednia") || itemNameLower.contains("srednia")) {
+                healAmount = 50;
+            }
+            // 3. DUŻA MIKSTURA (np. leczy 100 HP)
+            else if (itemNameLower.contains("Duza") || itemNameLower.contains("duza")) {
+                healAmount = 100;
+            }
+            else {
+                healAmount = 25;
+            }
+
+            this.heal(healAmount);
+
+            this.getInventory().removeItemByIndex(inventorySlotIndex);
+            return;
+        }
+
+        System.out.println("Tego przedmiotu nie da się użyć z poziomu paska.");
     }
 }

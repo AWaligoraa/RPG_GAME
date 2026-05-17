@@ -2,13 +2,15 @@ package rpg.game.utils;
 
 public class QuestState {
     // Zadanie z dziadkiem
-    private boolean grandfatherTalked = true;
-    private boolean swordFound = true;
-    private boolean completed = true;
+    private boolean grandfatherTalked = false;
+    private boolean swordFound = false;
+    private boolean completed = false;
 
     // Zadanie z bramą
     private boolean isForestUnlocked = false;
     private boolean mysteriousPersonTalked = false;
+
+    private boolean gateKeyFound = false;
 
     // Gettery i Settery dla dziadka
     public boolean isGrandfatherTalked() { return grandfatherTalked; }
@@ -27,4 +29,7 @@ public class QuestState {
     // Gettery i Settery dla Bramy
     public boolean isForestUnlocked() { return isForestUnlocked; }
     public void setForestUnlocked(boolean unlocked) { this.isForestUnlocked = unlocked; }
+
+    public boolean isGateKeyFound() { return gateKeyFound; }
+    public void setGateKeyFound(boolean found) { this.gateKeyFound = found; }
 }

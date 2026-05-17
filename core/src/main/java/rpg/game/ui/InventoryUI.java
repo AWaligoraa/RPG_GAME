@@ -124,7 +124,6 @@ public class InventoryUI {
         updateHitboxes();
     }
 
-    // --- NOWA LOGIKA ZARZĄDZANIA KLIKNIĘCIAMI (Plecak <-> Postać) ---
     private void handleSlotClick(Player player, int invIndex, int eqIndex) {
         Inventory inv = player.getInventory();
         boolean isInvClick = (invIndex != -1);
@@ -140,15 +139,13 @@ public class InventoryUI {
             return;
         }
 
-        // KROK 2: Jeśli coś już trzymamy, próbujemy zamienić
         if (selectedInvSlot != -1) {
             // Trzymamy item z plecaka
-            if (isInvClick) inv.swapItems(selectedInvSlot, invIndex); // Plecak <-> Plecak
-            else inv.swapInventoryWithEquip(selectedInvSlot, eqIndex); // Plecak <-> Postać
+            if (isInvClick) inv.swapItems(selectedInvSlot, invIndex);
+            else inv.swapInventoryWithEquip(selectedInvSlot, eqIndex);
         } else if (selectedEqSlot != -1) {
             // Trzymamy założony item
-            if (isInvClick) inv.swapInventoryWithEquip(invIndex, selectedEqSlot); // Postać <-> Plecak
-            // (Zablokowałem Postać <-> Postać, bo nie ma to sensu logicznego)
+            if (isInvClick) inv.swapInventoryWithEquip(invIndex, selectedEqSlot);
         }
 
         // Reset i odświeżenie grafiki
@@ -198,4 +195,6 @@ public class InventoryUI {
     public void resize(int width, int height) { stage.getViewport().update(width, height, true); }
     public void dispose() { stage.dispose(); if (inventorySheet != null) inventorySheet.dispose(); }
     public Rectangle[] getSlotHitboxes() { return slotHitboxes; }
+
+
 }
