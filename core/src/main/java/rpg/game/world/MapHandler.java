@@ -4,6 +4,7 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.maps.MapObject;
+import com.badlogic.gdx.maps.objects.RectangleMapObject;
 import com.badlogic.gdx.maps.tiled.TiledMap;
 import com.badlogic.gdx.maps.tiled.TmxMapLoader;
 import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
@@ -19,6 +20,9 @@ public class MapHandler {
     private int[] bgLayers, fgLayers;
 
     private String currentMapPath;
+
+    // --- ZMIENNA DO QUESTA Z BRAMĄ ---
+    private boolean bramaOtwarta = false;
 
     // Pod-moduły
     private final CollisionMap collisionMap = new CollisionMap();
@@ -59,8 +63,31 @@ public class MapHandler {
         return res;
     }
 
+    public boolean isColliding(Rectangle bounds) {
+        if (collisionMap.isColliding(bounds)) {
+            return true;
+        }
+
+        com.badlogic.gdx.maps.MapLayer portalLayer = tiledMap.getLayers().get("Portal");
+        if (portalLayer != null) {
+            for (MapObject object : portalLayer.getObjects()) {
+                if ("Brama".equals(object.getName()) && object instanceof RectangleMapObject) {
+                    Rectangle bramaRect = ((RectangleMapObject) object).getRectangle();
+
+                    if (bounds.overlaps(bramaRect) && !bramaOtwarta) {
+                        return true;
+                    }
+                }
+            }
+        }
+
+        return false;
+    }
+    public void setBramaOtwarta(boolean otwarta) {
+        this.bramaOtwarta = otwarta;
+    }
+
     // Delegacja zadań
-    public boolean isColliding(Rectangle bounds) { return collisionMap.isColliding(bounds); }
     public void drawNPCs(SpriteBatch batch) { npcManager.draw(batch); }
     public rpg.game.entities.NPC getNPCAt(Rectangle area) { return npcManager.getAt(area); }
     public MapObject getPortalAt(Rectangle bounds) { return repository.getPortal(tiledMap, bounds); }
@@ -87,7 +114,5 @@ public class MapHandler {
     public OrthographicCamera getCamera() { return camera; }
     public float getMapWidth() { return mapWidth; }
     public float getMapHeight() { return mapHeight; }
-    public String getCurrentMapPath() {
-        return currentMapPath;
-    }
+    public String getCurrentMapPath() { return currentMapPath; }
 }
