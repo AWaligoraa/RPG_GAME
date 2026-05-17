@@ -115,4 +115,6 @@ public class MapHandler {
     public float getMapWidth() { return mapWidth; }
     public float getMapHeight() { return mapHeight; }
     public String getCurrentMapPath() { return currentMapPath; }
+
+
 }

@@ -106,6 +106,7 @@ public class GameScreen implements Screen {
     }
 
     private boolean handleGlobalInput() {
+
         if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE) || Gdx.input.isKeyJustPressed(Input.Keys.E)) {
 
             if (mode == GameMode.MESSAGE && dialogUI.isVisible()) {
@@ -125,6 +126,20 @@ public class GameScreen implements Screen {
                     dispose();
                     return true;
                 }
+            }
+        }
+
+        if (mode == GameMode.PLAYING) {
+
+            if (Gdx.input.isButtonJustPressed(com.badlogic.gdx.Input.Buttons.LEFT)) {
+
+                if (Gdx.input.isKeyPressed(com.badlogic.gdx.Input.Keys.NUM_1)) { player.useItem(0); inventoryUI.refresh(player); return true; }
+                if (Gdx.input.isKeyPressed(com.badlogic.gdx.Input.Keys.NUM_2)) { player.useItem(1); inventoryUI.refresh(player); return true; }
+                if (Gdx.input.isKeyPressed(com.badlogic.gdx.Input.Keys.NUM_3)) { player.useItem(2); inventoryUI.refresh(player); return true; }
+                if (Gdx.input.isKeyPressed(com.badlogic.gdx.Input.Keys.NUM_4)) { player.useItem(3); inventoryUI.refresh(player); return true; }
+                if (Gdx.input.isKeyPressed(com.badlogic.gdx.Input.Keys.NUM_5)) { player.useItem(4); inventoryUI.refresh(player); return true; }
+                if (Gdx.input.isKeyPressed(com.badlogic.gdx.Input.Keys.NUM_6)) { player.useItem(5); inventoryUI.refresh(player); return true; }
+
             }
         }
 

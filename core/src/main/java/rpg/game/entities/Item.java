@@ -16,4 +16,10 @@ public class Item {
         this.price = price;
         this.value = value;
     }
+
+    public String getName() {
+        return this.name;
+    }
+
+    public String getType() { return this.type; }
 }

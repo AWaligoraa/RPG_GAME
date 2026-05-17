@@ -78,4 +78,20 @@ public class Inventory {
         items[invSlot] = eqItem;
         equipment[equipSlot] = invItem;
     }
+
+    public void removeItemByName(String itemName) {
+        for (int i = 0; i < items.length; i++) {
+            // Najpierw sprawdzamy, czy w ogóle coś w tym okienku jest (!= null)
+            if (items[i] != null && items[i].getName().equals(itemName)) {
+                items[i] = null;
+                break;
+            }
+        }
+    }
+
+    public void removeItemByIndex(int index) {
+        if (index >= 0 && index < items.length) { // lub items.size jeśli używasz libgdx Array
+            items[index] = null; // lub items.removeIndex(index)
+        }
+    }
 }

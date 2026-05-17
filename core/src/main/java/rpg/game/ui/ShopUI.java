@@ -49,7 +49,7 @@ public class ShopUI {
         // Używam przykładowych koordynatów dla ikonek, dostosuj je do swojego arkusza Icons.png!
         itemsForSale.add(new Item("Mala Potka HP", new TextureRegion(iconsSheet, 0, 288, 32, 32), "POTION", 20, 10));
         itemsForSale.add(new Item("Srednia Potka HP", new TextureRegion(iconsSheet, 128, 288, 32, 32), "POTION", 50, 20));
-        itemsForSale.add(new Item("Ulepszona Potka HP", new TextureRegion(iconsSheet, 256, 288, 32, 32), "POTION", 100, 100));
+        itemsForSale.add(new Item("Duza Potka HP", new TextureRegion(iconsSheet, 256, 288, 32, 32), "POTION", 100, 100));
         itemsForSale.add(new Item("Mala Potka EXP", new TextureRegion(iconsSheet, 64, 288, 32, 32), "POTION", 150, 10));
         itemsForSale.add(new Item("Srednia Potka EXP", new TextureRegion(iconsSheet, 192, 288, 32, 32), "POTION", 300, 20));
         itemsForSale.add(new Item("Duza Potka EXP", new TextureRegion(iconsSheet, 320, 288, 32, 32), "POTION", 600, 100));

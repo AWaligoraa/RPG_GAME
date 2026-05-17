@@ -34,8 +34,8 @@ public class Orc {
 
     // Zmienne AI (Sztuczna Inteligencja)
     private float speed = 60f;
-    private float chaseRadius = 250f;
-    private float attackRadius = 45f;
+    private float chaseRadius = 200f;
+    private float attackRadius = 40f;
     private float roamTimer = 0f;
     private float roamDirX = 0f, roamDirY = 0f;
     private boolean hasDealtDamageThisAttack = false;
