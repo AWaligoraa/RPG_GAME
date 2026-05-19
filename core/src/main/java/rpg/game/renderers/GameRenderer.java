@@ -51,7 +51,7 @@ public class GameRenderer {
 
         // 3. RYSOWANIE INTERFEJSU (Kamera HUD / Viewport)
         // HUD rysuje się sam (ma własne batch.begin/end i viewport)
-        hud.draw(batch, player);
+        hud.draw(player);
         questTrackerUI.draw(batch, hud.getViewport(), questState);
 
         // UI (Scene2D) korzystają z własnych Stage
