@@ -3,7 +3,6 @@ package rpg.game.entities;
 public class Inventory {
     public static final int INVENTORY_SIZE = 16;
 
-    // Stałe dla miejsc na ciele
     public static final int EQUIP_HELMET = 0;
     public static final int EQUIP_ARMOR = 1;
     public static final int EQUIP_BOOTS = 2;
@@ -11,14 +10,15 @@ public class Inventory {
     public static final int EQUIP_SHIELD = 4;
 
     private Item[] items;
-    private Item[] equipment; // NOWE: Założone przedmioty
+    private Item[] equipment;
 
     public Inventory() {
         items = new Item[INVENTORY_SIZE];
-        equipment = new Item[5]; // 5 miejsc na postaci
+        equipment = new Item[5];
     }
 
     public Item[] getItems() { return items; }
+
     public Item getItem(int slot) {
         if (slot >= 0 && slot < items.length) return items[slot];
         return null;
@@ -52,7 +52,7 @@ public class Inventory {
     }
 
     public boolean canEquip(Item item, int equipSlot) {
-        if (item == null) return true; // Puste pole zawsze można zamienić
+        if (item == null) return true;
 
         switch (equipSlot) {
             case EQUIP_HELMET: return item.getType() == ItemType.HELMET;
@@ -69,28 +69,20 @@ public class Inventory {
         Item eqItem = equipment[equipSlot];
 
         if (invItem != null && !canEquip(invItem, equipSlot)) {
-            System.out.println("BŁĄD: Nie możesz założyć tego przedmiotu w tym miejscu!");
+            System.out.println("BLAD: Nie mozesz zalozyc tego przedmiotu w tym miejscu!");
             return;
         }
 
-        // Zmieniamy miejscami
         items[invSlot] = eqItem;
         equipment[equipSlot] = invItem;
     }
 
     public void removeItemByName(String itemName) {
         for (int i = 0; i < items.length; i++) {
-            // Najpierw sprawdzamy, czy w ogóle coś w tym okienku jest (!= null)
             if (items[i] != null && items[i].getName().equals(itemName)) {
                 items[i] = null;
                 break;
             }
-        }
-    }
-
-    public void removeItemByIndex(int index) {
-        if (index >= 0 && index < items.length) { // lub items.size jeśli używasz libgdx Array
-            items[index] = null; // lub items.removeIndex(index)
         }
     }
 }

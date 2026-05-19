@@ -188,7 +188,7 @@ public class GameScreen implements Screen {
         }
 
         if (Gdx.input.isButtonJustPressed(com.badlogic.gdx.Input.Buttons.RIGHT)) {
-            shopController.handleSellAction(mousePos, player, inventoryUI);
+            shopController.handleSellAction(mousePos, player);
         }
 
         if (Gdx.input.isKeyJustPressed(com.badlogic.gdx.Input.Keys.E)) {

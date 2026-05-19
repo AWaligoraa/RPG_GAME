@@ -265,13 +265,13 @@ public class Player {
 
         if (item.getType() == ItemType.HP_POTION) {
             this.heal(item.getValue());
-            this.getInventory().removeItemByIndex(inventorySlotIndex);
+            this.getInventory().removeItem(inventorySlotIndex);
             return;
         }
 
         if (item.getType() == ItemType.EXP_POTION) {
             this.addExp(item.getValue());
-            this.getInventory().removeItemByIndex(inventorySlotIndex);
+            this.getInventory().removeItem(inventorySlotIndex);
             return;
         }
 
