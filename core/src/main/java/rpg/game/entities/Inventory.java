@@ -24,37 +24,6 @@ public class Inventory {
         return null;
     }
 
-    public int getPotionSlotForHotbar(int hotbarSlot) {
-        if (hotbarSlot < 0) {
-            return -1;
-        }
-
-        int potionIndex = 0;
-        for (int i = 0; i < items.length; i++) {
-            if (isPotion(items[i])) {
-                if (potionIndex == hotbarSlot) {
-                    return i;
-                }
-                potionIndex++;
-            }
-        }
-
-        return -1;
-    }
-
-    public Item getPotionForHotbar(int hotbarSlot) {
-        int inventorySlot = getPotionSlotForHotbar(hotbarSlot);
-        if (inventorySlot == -1) {
-            return null;
-        }
-
-        return items[inventorySlot];
-    }
-
-    private boolean isPotion(Item item) {
-        return item != null && (item.getType() == ItemType.HP_POTION || item.getType() == ItemType.EXP_POTION);
-    }
-
     public Item getEquipment(int slot) {
         if (slot >= 0 && slot < equipment.length) return equipment[slot];
         return null;
