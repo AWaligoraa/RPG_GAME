@@ -4,7 +4,6 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.Texture;
-import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector3;
 import rpg.game.entities.Item;
 import rpg.game.entities.Orc;
@@ -20,10 +19,15 @@ import rpg.game.world.PortalController;
 import rpg.game.controllers.PlayerController;
 import rpg.game.ui.DialogUI;
 import rpg.game.ui.DialogOption;
+import rpg.game.ui.QuestTrackerUI;
 import rpg.game.controllers.InteractionController;
 import rpg.game.renderers.GameRenderer;
 import rpg.game.controllers.ShopController;
 import rpg.game.utils.QuestState;
+import rpg.game.world.OrcManager;
+
+import java.util.Collections;
+import java.util.List;
 
 public class GameScreen implements Screen {
 
@@ -34,6 +38,7 @@ public class GameScreen implements Screen {
     private GameRenderer renderer;
     private ShopController shopController;
     private QuestState questState;
+    private QuestTrackerUI questTrackerUI;
 
     private Hud hud;
     private InventoryUI inventoryUI;
@@ -46,11 +51,7 @@ public class GameScreen implements Screen {
     private ShopUI shopUI;
     private GameMode mode = GameMode.PLAYING;
 
-    private java.util.List<Orc> orcList;
-    private Texture orcIdleTex, orcWalkTex, orcAttackTex, orcDeathTex;
-    private float spawnTimer = 0f;
-    private final float SPAWN_INTERVAL = 15f; // Co ile sekund
-    private final int MAX_ORCS = 10;
+    private OrcManager orcManager;
 
     public GameScreen(MyGDXGame game) {
         this.game = game;
@@ -65,11 +66,7 @@ public class GameScreen implements Screen {
         mapHandler = new MapHandler(GameConfig.MAP_MAIN); // Wczytuje mainLocation.tmx
         player = new Player();
 
-        orcIdleTex = new Texture("graphics/characters/orc1_idle_full.png");
-        orcWalkTex = new Texture("graphics/characters/orc1_walk_full.png");
-        orcAttackTex = new Texture("graphics/characters/orc1_attack_full.png");
-        orcDeathTex = new Texture("graphics/characters/orc1_death_full.png");
-        orcList = new java.util.ArrayList<>();
+        orcManager = new OrcManager();
 
         hud = new Hud();
         inventoryUI = new InventoryUI();
@@ -80,6 +77,7 @@ public class GameScreen implements Screen {
         renderer = new GameRenderer(game.batch);
         shopController = new ShopController(shopUI, hud);
         this.questState = new QuestState();
+        questTrackerUI = new QuestTrackerUI();
     }
 
     @Override
@@ -97,12 +95,16 @@ public class GameScreen implements Screen {
                 handleMessageInput();
             }
         }
-        if (mapHandler.getCurrentMapPath() != null && mapHandler.getCurrentMapPath().contains("villageLocation.tmx")) {
-            renderer.render(delta, mapHandler, player, hud, inventoryUI, shopUI, dialogUI, orcList);
+
+        List<Orc> visibleOrcs;
+
+        if (isVillageMap()) {
+            visibleOrcs = orcManager.getOrcs();
         } else {
-            renderer.render(delta, mapHandler, player, hud, inventoryUI, shopUI, dialogUI, new java.util.ArrayList<Orc>());
+            visibleOrcs = Collections.emptyList();
         }
-        renderer.render(delta, mapHandler, player, hud, inventoryUI, shopUI, dialogUI, orcList);
+
+        renderer.render(delta, mapHandler, player, hud, inventoryUI, shopUI, dialogUI, visibleOrcs, questTrackerUI, questState);
     }
 
     private boolean handleGlobalInput() {
@@ -133,12 +135,12 @@ public class GameScreen implements Screen {
 
             if (Gdx.input.isButtonJustPressed(com.badlogic.gdx.Input.Buttons.LEFT)) {
 
-                if (Gdx.input.isKeyPressed(com.badlogic.gdx.Input.Keys.NUM_1)) { player.useItem(0); inventoryUI.refresh(player); return true; }
-                if (Gdx.input.isKeyPressed(com.badlogic.gdx.Input.Keys.NUM_2)) { player.useItem(1); inventoryUI.refresh(player); return true; }
-                if (Gdx.input.isKeyPressed(com.badlogic.gdx.Input.Keys.NUM_3)) { player.useItem(2); inventoryUI.refresh(player); return true; }
-                if (Gdx.input.isKeyPressed(com.badlogic.gdx.Input.Keys.NUM_4)) { player.useItem(3); inventoryUI.refresh(player); return true; }
-                if (Gdx.input.isKeyPressed(com.badlogic.gdx.Input.Keys.NUM_5)) { player.useItem(4); inventoryUI.refresh(player); return true; }
-                if (Gdx.input.isKeyPressed(com.badlogic.gdx.Input.Keys.NUM_6)) { player.useItem(5); inventoryUI.refresh(player); return true; }
+                if (Gdx.input.isKeyPressed(com.badlogic.gdx.Input.Keys.NUM_1)) { usePotionFromHotbar(0); return true; }
+                if (Gdx.input.isKeyPressed(com.badlogic.gdx.Input.Keys.NUM_2)) { usePotionFromHotbar(1); return true; }
+                if (Gdx.input.isKeyPressed(com.badlogic.gdx.Input.Keys.NUM_3)) { usePotionFromHotbar(2); return true; }
+                if (Gdx.input.isKeyPressed(com.badlogic.gdx.Input.Keys.NUM_4)) { usePotionFromHotbar(3); return true; }
+                if (Gdx.input.isKeyPressed(com.badlogic.gdx.Input.Keys.NUM_5)) { usePotionFromHotbar(4); return true; }
+                if (Gdx.input.isKeyPressed(com.badlogic.gdx.Input.Keys.NUM_6)) { usePotionFromHotbar(5); return true; }
 
             }
         }
@@ -149,6 +151,16 @@ public class GameScreen implements Screen {
         }
 
         return false;
+    }
+
+    private void usePotionFromHotbar(int hotbarSlot) {
+        int inventorySlot = player.getInventory().getPotionSlotForHotbar(hotbarSlot);
+        if (inventorySlot == -1) {
+            return;
+        }
+
+        player.useItem(inventorySlot);
+        inventoryUI.refresh(player);
     }
 
     private void handleShopInput() {
@@ -180,42 +192,12 @@ public class GameScreen implements Screen {
     }
 
     private void updateWorld(float delta) {
-        playerController.update(player, delta, mapHandler, orcList);
-
-        if (mapHandler.getCurrentMapPath() != null && mapHandler.getCurrentMapPath().contains("villageLocation.tmx")) {
-
-            spawnTimer += delta;
-
-            if (spawnTimer >= SPAWN_INTERVAL && orcList.size() < MAX_ORCS) {
-                float minX = 9;
-                float maxX = 400f;
-                float minY = 777f;
-                float maxY = 1560f;
-
-                for (int i = 0; i < 10; i++) {
-                    float randomX = minX + (float)Math.random() * (maxX - minX);
-                    float randomY = minY + (float)Math.random() * (maxY - minY);
-
-                    Rectangle testBounds = new Rectangle(randomX, randomY, 32, 32);
-
-                    if (!mapHandler.isColliding(testBounds)) {
-                        orcList.add(new Orc(randomX, randomY, orcIdleTex, orcWalkTex, orcAttackTex, orcDeathTex));
-                        spawnTimer = 0f;
-                        break;
-                    }
-                }
-            }
-
-            orcList.removeIf(orc -> orc.currentState == Orc.State.DEAD);
-            for (Orc orc : orcList) {
-                orc.update(delta, player, mapHandler);
-            }
-
+        if (isVillageMap()) {
+            playerController.update(player, delta, mapHandler, orcManager.getOrcs());
+            orcManager.update(delta, player, mapHandler);
         } else {
-            if (!orcList.isEmpty()) {
-                orcList.clear();
-            }
-            spawnTimer = SPAWN_INTERVAL;
+            playerController.update(player, delta, mapHandler, Collections.emptyList());
+            orcManager.clear();
         }
         // ==========================================
 
@@ -280,6 +262,11 @@ public class GameScreen implements Screen {
         hideMessage();
     }
 
+    private boolean isVillageMap() {
+        String currentMapPath = mapHandler.getCurrentMapPath();
+        return currentMapPath != null && currentMapPath.contains("villageLocation.tmx");
+    }
+
     public Texture getIconsTexture() { return iconsTexture; }
     public DialogUI getDialogUI() { return dialogUI; }
     public void setMode(GameMode mode) { this.mode = mode; }
@@ -308,12 +295,11 @@ public class GameScreen implements Screen {
         hud.dispose();
         if (shopSheet != null) shopSheet.dispose();
         if (iconsTexture != null) iconsTexture.dispose();
+        shopUI.dispose();
         inventoryUI.dispose();
         dialogUI.dispose();
-        if (orcIdleTex != null) orcIdleTex.dispose();
-        if (orcWalkTex != null) orcWalkTex.dispose();
-        if (orcAttackTex != null) orcAttackTex.dispose();
-        if (orcDeathTex != null) orcDeathTex.dispose();
+        questTrackerUI.dispose();
+        orcManager.dispose();
     }
 
     // Pozostałe metody wymagane przez interfejs Screen

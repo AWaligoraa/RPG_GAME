@@ -2,6 +2,7 @@ package rpg.game.controllers;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
+import com.badlogic.gdx.math.Vector2;
 import rpg.game.entities.Player;
 import rpg.game.utils.Direction;
 import rpg.game.world.MapHandler;
@@ -48,35 +49,31 @@ public class PlayerController {
         }
 
         // 4. OBSŁUGA RUCHU (WASD)
-        float dx = 0;
-        float dy = 0;
+        Vector2 movement = new Vector2();
         float speed = player.getSpeed() * delta;
-        boolean isMoving = false;
 
         if (Gdx.input.isKeyPressed(Input.Keys.W)) {
-            dy += speed;
+            movement.y += 1f;
             player.setDirection(UP);
-            isMoving = true;
         } else if (Gdx.input.isKeyPressed(Input.Keys.S)) {
-            dy -= speed;
+            movement.y -= 1f;
             player.setDirection(DOWN);
-            isMoving = true;
         }
 
         if (Gdx.input.isKeyPressed(Input.Keys.A)) {
-            dx -= speed;
+            movement.x -= 1f;
             player.setDirection(LEFT);
-            isMoving = true;
         } else if (Gdx.input.isKeyPressed(Input.Keys.D)) {
-            dx += speed;
+            movement.x += 1f;
             player.setDirection(Direction.RIGHT);
-            isMoving = true;
         }
 
+        boolean isMoving = movement.len2() > 0f;
         player.setMoving(isMoving);
 
         if (isMoving) {
-            player.move(dx, dy, mapHandler);
+            movement.nor().scl(speed);
+            player.move(movement.x, movement.y, mapHandler);
         }
     }
 }

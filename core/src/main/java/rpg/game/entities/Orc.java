@@ -14,9 +14,7 @@ public class Orc {
     public State currentState = State.IDLE;
     private Direction currentDirection = Direction.DOWN; // Domyślny kierunek patrzenia
 
-    // ==========================================
     // ROZMIARY I SKALOWANIE
-    // ==========================================
     private static final int FRAME_SIZE = 64;   // Twoja klatka to idealny kwadrat 64x64
     private static final float HITBOX_W = 32f;  // Hitbox szerokość (żeby mieścił się między drzewami)
     private static final float HITBOX_H = 32f;  // Hitbox wysokość

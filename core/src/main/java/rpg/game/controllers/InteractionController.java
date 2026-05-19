@@ -4,6 +4,7 @@ import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import rpg.game.entities.Player;
 import rpg.game.entities.Item;
+import rpg.game.entities.ItemType;
 import rpg.game.entities.NPC;
 import rpg.game.ui.DialogOption;
 import rpg.game.utils.QuestState;
@@ -31,7 +32,7 @@ public class InteractionController {
         if (qs.isGrandfatherTalked() && !qs.isSwordFound() && mapHandler.pickUpItem(interactionArea, "miecz")) {
             qs.setSwordFound(true);
             TextureRegion swordIcon = new TextureRegion(gameScreen.getIconsTexture(), 0, 162, 32, 32);
-            player.getInventory().addItem(new Item("Stary Miecz", swordIcon, "WEAPON", 0, 5));
+            player.getInventory().addItem(new Item("Stary Miecz", swordIcon, ItemType.WEAPON, 0, 5));
             gameScreen.showConversation("Znalazles Stary Miecz!", new DialogOption("OK", () -> gameScreen.hideMessage()));
             return;
         }
@@ -39,7 +40,7 @@ public class InteractionController {
         if (qs.isMysteriousPersonTalked() && !qs.isGateKeyFound() && mapHandler.pickUpItem(interactionArea, "klucz_brama")) {
             qs.setGateKeyFound(true);
             TextureRegion keyIcon = new TextureRegion(gameScreen.getIconsTexture(), 288, 352, 32, 32);
-            player.getInventory().addItem(new Item("Klucz do bramy", keyIcon, "WEAPON", 0, 0));
+            player.getInventory().addItem(new Item("Klucz do bramy", keyIcon, ItemType.KEY, 0, 0));
             gameScreen.showConversation(
                 "Znalazles Zardzewialy Klucz! Wroc do bramy.",
                 new DialogOption("OK", () -> gameScreen.hideMessage())
@@ -93,7 +94,10 @@ public class InteractionController {
             } else {
                 gameScreen.showConversation(
                     "Widze, ze masz moj miecz. Uwazaj na siebie!",
-                    new DialogOption("Dzieki!", () -> gameScreen.hideMessage())
+                    new DialogOption("Dzieki!", () -> {
+                        qs.setCompleted(true);
+                        gameScreen.hideMessage();
+                    })
                 );
             }
         }

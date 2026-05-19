@@ -8,6 +8,7 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Array;
 import rpg.game.entities.Item;
+import rpg.game.entities.ItemType;
 
 public class ShopUI {
     private TextureRegion windowRegion;
@@ -28,7 +29,7 @@ public class ShopUI {
         windowRegion = new TextureRegion(shopSheet, 390, 0, 130, 155);
         buyBtnRegion = new TextureRegion(shopSheet, 215, 333, 48, 22);
 
-        font = new BitmapFont();
+        font = FontFactory.createFont(20, Color.WHITE);
         closeHitbox = new Rectangle();
         nextBtnHitbox = new Rectangle();
         prevBtnHitbox = new Rectangle();
@@ -38,28 +39,28 @@ public class ShopUI {
         for (int i = 0; i < 6; i++) buyHitboxes[i] = new Rectangle();
 
         // --- STRONA 1: Miecze i Zbroje (indeksy 0 - 5) ---
-        itemsForSale.add(new Item("Tani miecz", new TextureRegion(iconsSheet, 32, 160, 32, 32), "WEAPON", 50, 10));
-        itemsForSale.add(new Item("Mocny Miecz", new TextureRegion(iconsSheet, 64, 160, 32, 32), "WEAPON", 200, 17));
-        itemsForSale.add(new Item("Miecz Krola", new TextureRegion(iconsSheet, 96, 160, 32, 32), "WEAPON", 500, 25));
-        itemsForSale.add(new Item("Ostrze Lancelota", new TextureRegion(iconsSheet, 192, 160, 32, 32), "WEAPON", 1500,50));
-        itemsForSale.add(new Item("Zelazna Zbroja", new TextureRegion(iconsSheet, 128, 224, 32, 32), "ARMOR", 735, 40));
-        itemsForSale.add(new Item("Pancerz Smoka", new TextureRegion(iconsSheet, 224, 224, 32, 32), "ARMOR", 1175, 60));
+        itemsForSale.add(new Item("Tani miecz", new TextureRegion(iconsSheet, 32, 160, 32, 32), ItemType.WEAPON, 50, 10));
+        itemsForSale.add(new Item("Mocny Miecz", new TextureRegion(iconsSheet, 64, 160, 32, 32), ItemType.WEAPON, 200, 17));
+        itemsForSale.add(new Item("Miecz Krola", new TextureRegion(iconsSheet, 96, 160, 32, 32), ItemType.WEAPON, 500, 25));
+        itemsForSale.add(new Item("Ostrze Lancelota", new TextureRegion(iconsSheet, 192, 160, 32, 32), ItemType.WEAPON, 1500, 50));
+        itemsForSale.add(new Item("Zelazna Zbroja", new TextureRegion(iconsSheet, 128, 224, 32, 32), ItemType.ARMOR, 735, 40));
+        itemsForSale.add(new Item("Pancerz Smoka", new TextureRegion(iconsSheet, 224, 224, 32, 32), ItemType.ARMOR, 1175, 60));
 
         // --- STRONA 2: Potki (indeksy 6 - 11) ---
         // Używam przykładowych koordynatów dla ikonek, dostosuj je do swojego arkusza Icons.png!
-        itemsForSale.add(new Item("Mala Potka HP", new TextureRegion(iconsSheet, 0, 288, 32, 32), "POTION", 20, 10));
-        itemsForSale.add(new Item("Srednia Potka HP", new TextureRegion(iconsSheet, 128, 288, 32, 32), "POTION", 50, 20));
-        itemsForSale.add(new Item("Duza Potka HP", new TextureRegion(iconsSheet, 256, 288, 32, 32), "POTION", 100, 100));
-        itemsForSale.add(new Item("Mala Potka EXP", new TextureRegion(iconsSheet, 64, 288, 32, 32), "POTION", 150, 10));
-        itemsForSale.add(new Item("Srednia Potka EXP", new TextureRegion(iconsSheet, 192, 288, 32, 32), "POTION", 300, 20));
-        itemsForSale.add(new Item("Duza Potka EXP", new TextureRegion(iconsSheet, 320, 288, 32, 32), "POTION", 600, 100));
+        itemsForSale.add(new Item("Mala Potka HP", new TextureRegion(iconsSheet, 0, 288, 32, 32), ItemType.HP_POTION, 20, 10));
+        itemsForSale.add(new Item("Srednia Potka HP", new TextureRegion(iconsSheet, 128, 288, 32, 32), ItemType.HP_POTION, 50, 20));
+        itemsForSale.add(new Item("Duza Potka HP", new TextureRegion(iconsSheet, 256, 288, 32, 32), ItemType.HP_POTION, 100, 100));
+        itemsForSale.add(new Item("Mala Potka EXP", new TextureRegion(iconsSheet, 64, 288, 32, 32), ItemType.EXP_POTION, 150, 10));
+        itemsForSale.add(new Item("Srednia Potka EXP", new TextureRegion(iconsSheet, 192, 288, 32, 32), ItemType.EXP_POTION, 300, 20));
+        itemsForSale.add(new Item("Duza Potka EXP", new TextureRegion(iconsSheet, 320, 288, 32, 32), ItemType.EXP_POTION, 600, 100));
 
-        itemsForSale.add(new Item("Helm podstawowy", new TextureRegion(iconsSheet, 32, 224, 32, 32), "HELMET", 400, 5));
-        itemsForSale.add(new Item("Helm skorzany", new TextureRegion(iconsSheet, 64, 224, 32, 32), "HELMET", 550, 10));
-        itemsForSale.add(new Item("Helm stalowy", new TextureRegion(iconsSheet, 96, 224, 32, 32), "HELMET", 800, 20));
-        itemsForSale.add(new Item("Cichobiegi", new TextureRegion(iconsSheet, 64, 256, 32, 32), "BOOTS", 400, 5));
-        itemsForSale.add(new Item("Stalowe Buty", new TextureRegion(iconsSheet, 96, 256, 32, 32), "BOOTS", 550, 10));
-        itemsForSale.add(new Item("Tarcza Rycerza", new TextureRegion(iconsSheet, 0, 192, 32, 32), "SHIELD", 1600, 30));
+        itemsForSale.add(new Item("Helm podstawowy", new TextureRegion(iconsSheet, 32, 224, 32, 32), ItemType.HELMET, 400, 5));
+        itemsForSale.add(new Item("Helm skorzany", new TextureRegion(iconsSheet, 64, 224, 32, 32), ItemType.HELMET, 550, 10));
+        itemsForSale.add(new Item("Helm stalowy", new TextureRegion(iconsSheet, 96, 224, 32, 32), ItemType.HELMET, 800, 20));
+        itemsForSale.add(new Item("Cichobiegi", new TextureRegion(iconsSheet, 64, 256, 32, 32), ItemType.BOOTS, 400, 5));
+        itemsForSale.add(new Item("Stalowe Buty", new TextureRegion(iconsSheet, 96, 256, 32, 32), ItemType.BOOTS, 550, 10));
+        itemsForSale.add(new Item("Tarcza Rycerza", new TextureRegion(iconsSheet, 0, 192, 32, 32), ItemType.SHIELD, 1600, 30));
     }
 
     // W ShopUI.java
@@ -86,7 +87,7 @@ public class ShopUI {
             Item currentItem = itemsForSale.get(i);
 
             // Ikona przedmiotu
-            batch.draw(currentItem.icon, itemX - 10, itemY + 40, 45, 45);
+            batch.draw(currentItem.getIcon(), itemX - 10, itemY + 40, 45, 45);
 
             // Sprawdzamy hover (czy myszka jest nad ikoną)
             if (mousePos.x >= itemX - 10 && mousePos.x <= itemX + 35 &&
@@ -96,7 +97,7 @@ public class ShopUI {
 
             // Złota cena
             font.setColor(com.badlogic.gdx.graphics.Color.GOLD);
-            font.draw(batch, currentItem.price + " G", itemX - 5, itemY + 15);
+            font.draw(batch, currentItem.getPrice() + " G", itemX - 5, itemY + 15);
             font.setColor(com.badlogic.gdx.graphics.Color.WHITE);
 
             // Przycisk BUY pod ikoną
@@ -126,15 +127,18 @@ public class ShopUI {
     private void drawTooltip(SpriteBatch batch, Item item, float tx, float ty) {
         // Prosta chmurka tekstowa (możesz tu dodać tło batch.draw() z czarnym kwadratem)
         font.setColor(com.badlogic.gdx.graphics.Color.WHITE);
-        font.draw(batch, item.name, tx, ty + 20);
+        font.draw(batch, item.getName(), tx, ty + 20);
 
         font.setColor(com.badlogic.gdx.graphics.Color.YELLOW);
-        if (item.type.equals("WEAPON")) {
-            font.draw(batch, "DMG: " + item.value, tx, ty);
-        } else if (item.type.equals("POTION")) {
-            // Sprawdzamy nazwę, by wiedzieć czy to HP czy EXP
-            String suffix = item.name.contains("EXP") ? " EXP" : " HP";
-            font.draw(batch, "Daje: +" + item.value + suffix, tx, ty);
+        if (item.getType() == ItemType.WEAPON) {
+            font.draw(batch, "DMG: " + item.getValue(), tx, ty);
+        } else if (item.getType() == ItemType.HP_POTION) {
+            font.draw(batch, "Daje: +" + item.getValue() + " HP", tx, ty);
+        } else if (item.getType() == ItemType.EXP_POTION) {
+            font.draw(batch, "Daje: +" + item.getValue() + " EXP", tx, ty);
+        } else if (item.getType() == ItemType.ARMOR || item.getType() == ItemType.HELMET ||
+            item.getType() == ItemType.BOOTS || item.getType() == ItemType.SHIELD) {
+            font.draw(batch, "Obrona: +" + item.getValue(), tx, ty);
         }
         font.setColor(com.badlogic.gdx.graphics.Color.WHITE);
     }
@@ -152,4 +156,8 @@ public class ShopUI {
     public Array<Item> getItemsForSale() { return itemsForSale; }
     public Rectangle[] getBuyHitboxes() { return buyHitboxes; }
     public Rectangle getCloseHitbox() { return closeHitbox; }
+
+    public void dispose() {
+        font.dispose();
+    }
 }

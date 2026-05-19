@@ -3,13 +3,13 @@ package rpg.game.entities;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 
 public class Item {
-    public String name;
-    public TextureRegion icon;
-    public String type;
-    public int price;
-    public int value;
+    private final String name;
+    private final TextureRegion icon;
+    private final ItemType type;
+    private final int price;
+    private final int value;
 
-    public Item(String name, TextureRegion icon, String type, int price, int value) {
+    public Item(String name, TextureRegion icon, ItemType type, int price, int value) {
         this.name = name;
         this.icon = icon;
         this.type = type;
@@ -21,5 +21,23 @@ public class Item {
         return this.name;
     }
 
-    public String getType() { return this.type; }
+    public TextureRegion getIcon() {
+        return icon;
+    }
+
+    public ItemType getType() {
+        return type;
+    }
+
+    public int getPrice() {
+        return price;
+    }
+
+    public int getValue() {
+        return value;
+    }
+
+    public boolean isSellable() {
+        return type != ItemType.KEY && type != ItemType.QUEST_ITEM;
+    }
 }

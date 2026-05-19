@@ -1,5 +1,8 @@
 package rpg.game.utils;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class QuestState {
     // Zadanie z dziadkiem
     private boolean grandfatherTalked = false;
@@ -32,4 +35,22 @@ public class QuestState {
 
     public boolean isGateKeyFound() { return gateKeyFound; }
     public void setGateKeyFound(boolean found) { this.gateKeyFound = found; }
+
+    public List<String> getActiveObjectives() {
+        List<String> objectives = new ArrayList<>();
+
+        if (grandfatherTalked && !swordFound) {
+            objectives.add("Znajdz Stary Miecz na zachodzie");
+        } else if (grandfatherTalked && swordFound && !completed) {
+            objectives.add("Wroc do dziadka");
+        }
+
+        if (mysteriousPersonTalked && !gateKeyFound) {
+            objectives.add("Znajdz klucz na cmentarzu");
+        } else if (mysteriousPersonTalked && gateKeyFound && !isForestUnlocked) {
+            objectives.add("Wroc do tajemniczej osoby");
+        }
+
+        return objectives;
+    }
 }

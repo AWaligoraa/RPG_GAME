@@ -16,6 +16,7 @@ import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import rpg.game.MyGDXGame;
+import rpg.game.ui.FontFactory;
 
 public class MainMenuScreen implements Screen {
 
@@ -46,10 +47,7 @@ public class MainMenuScreen implements Screen {
         TextureRegionDrawable buttonDrawable = new TextureRegionDrawable(new TextureRegion(buttonTexture));
 
         // czcionka
-        customFont = new BitmapFont();
-        // Zmuszamy teksturę czcionki, by nie używała "wygładzania" (antyaliasingu)
-        customFont.getRegion().getTexture().setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
-        customFont.getData().setScale(2.0f);
+        customFont = FontFactory.createFont(42, Color.WHITE);
 
         // styl przyciskow
         TextButton.TextButtonStyle buttonStyle = new TextButton.TextButtonStyle();

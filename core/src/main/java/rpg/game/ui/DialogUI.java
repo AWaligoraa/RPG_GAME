@@ -46,8 +46,7 @@ public class DialogUI {
     public DialogUI() {
         stage = new Stage(new ScreenViewport());
 
-        font = new BitmapFont();
-        font.getData().setScale(1.6f);
+        font = FontFactory.createFont(30, Color.WHITE);
 
         backgroundTexture = loadUiTexture("ui/dialog/TloDialogi.png");
         bubbleTexture = loadUiTexture("ui/dialog/chmurkaDialog.png");
