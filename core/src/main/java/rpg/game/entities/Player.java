@@ -26,6 +26,9 @@ public class Player {
     private static final float HITBOX_OFFSET_X = (LOGICAL_SIZE - HITBOX_W) / 2f;
     private static final float HITBOX_OFFSET_Y = 2f;
 
+    //lvl liczony wzorem lvl * 100
+    private static final int EXP_PER_LEVEL = 100;
+
     // Grafika i animacje
     private Texture[] textures = new Texture[12];
     private Animation<TextureRegion>[][] animations;
@@ -39,7 +42,8 @@ public class Player {
     private int hp = 2000;
     private int maxHp = 2000;
     private int exp = 30;
-    private int requiredExp = 100;
+    private int level = 1;
+    private int requiredExp = calculateRequiredExp(level);
 
     public State currentState = State.IDLE;
     private Direction currentDirection = Direction.DOWN;
@@ -188,7 +192,11 @@ public class Player {
     public int getMaxHp() { return maxHp; }
     public int getExp() { return exp; }
     public int getRequiredExp() { return requiredExp; }
-    public State getCurrentState() { return currentState; }
+    public int getLevel() { return level; }
+
+    private int calculateRequiredExp(int level) {
+        return level * EXP_PER_LEVEL;
+    }
 
     public void dispose() {
         for (Texture tex : textures) {
@@ -233,9 +241,17 @@ public class Player {
     }
 
     public void addExp(int amount) {
+        if (amount <= 0) {
+            return;
+        }
+
         this.exp += amount;
-        if (this.exp > this.requiredExp) {
-            this.exp = this.requiredExp;
+
+        while (this.exp >= this.requiredExp) {
+            this.exp -= this.requiredExp;
+            this.level++;
+            this.requiredExp = calculateRequiredExp(this.level);
+            System.out.println("Level up! Aktualny poziom: " + this.level);
         }
 
         System.out.println("Zdobyto +" + amount + " EXP! Aktualne doswiadczenie: " + this.exp + "/" + this.requiredExp);

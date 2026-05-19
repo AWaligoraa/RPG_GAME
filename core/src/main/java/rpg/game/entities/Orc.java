@@ -24,6 +24,7 @@ public class Orc {
 
     private static final float DRAW_OFFSET_X = (DRAW_SIZE - HITBOX_W) / 2f;
     private static final float DRAW_OFFSET_Y = 6f;
+    private static final int EXP_REWARD = 25;
 
     private float x, y;
     private int hp = 50;
@@ -95,6 +96,7 @@ public class Orc {
             currentState = State.DYING;
             stateTime = 0f;
             player.addGold(15);
+            player.addExp(EXP_REWARD);
         } else {
             roamTimer = 0;
         }

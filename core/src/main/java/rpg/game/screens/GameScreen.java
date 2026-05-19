@@ -134,15 +134,17 @@ public class GameScreen implements Screen {
         if (mode == GameMode.PLAYING) {
 
             if (Gdx.input.isButtonJustPressed(com.badlogic.gdx.Input.Buttons.LEFT)) {
-
-                if (Gdx.input.isKeyPressed(com.badlogic.gdx.Input.Keys.NUM_1)) { usePotionFromHotbar(0); return true; }
-                if (Gdx.input.isKeyPressed(com.badlogic.gdx.Input.Keys.NUM_2)) { usePotionFromHotbar(1); return true; }
-                if (Gdx.input.isKeyPressed(com.badlogic.gdx.Input.Keys.NUM_3)) { usePotionFromHotbar(2); return true; }
-                if (Gdx.input.isKeyPressed(com.badlogic.gdx.Input.Keys.NUM_4)) { usePotionFromHotbar(3); return true; }
-                if (Gdx.input.isKeyPressed(com.badlogic.gdx.Input.Keys.NUM_5)) { usePotionFromHotbar(4); return true; }
-                if (Gdx.input.isKeyPressed(com.badlogic.gdx.Input.Keys.NUM_6)) { usePotionFromHotbar(5); return true; }
-
+                if (useHotbarSlotAtMouse()) {
+                    return true;
+                }
             }
+
+            if (Gdx.input.isKeyJustPressed(com.badlogic.gdx.Input.Keys.NUM_1)) { usePotionFromHotbar(0); return true; }
+            if (Gdx.input.isKeyJustPressed(com.badlogic.gdx.Input.Keys.NUM_2)) { usePotionFromHotbar(1); return true; }
+            if (Gdx.input.isKeyJustPressed(com.badlogic.gdx.Input.Keys.NUM_3)) { usePotionFromHotbar(2); return true; }
+            if (Gdx.input.isKeyJustPressed(com.badlogic.gdx.Input.Keys.NUM_4)) { usePotionFromHotbar(3); return true; }
+            if (Gdx.input.isKeyJustPressed(com.badlogic.gdx.Input.Keys.NUM_5)) { usePotionFromHotbar(4); return true; }
+            if (Gdx.input.isKeyJustPressed(com.badlogic.gdx.Input.Keys.NUM_6)) { usePotionFromHotbar(5); return true; }
         }
 
         if (Gdx.input.isKeyJustPressed(Input.Keys.I) && (mode == GameMode.PLAYING || mode == GameMode.INVENTORY)) {
@@ -154,13 +156,22 @@ public class GameScreen implements Screen {
     }
 
     private void usePotionFromHotbar(int hotbarSlot) {
-        int inventorySlot = player.getInventory().getPotionSlotForHotbar(hotbarSlot);
-        if (inventorySlot == -1) {
-            return;
+        player.useItem(hotbarSlot);
+        inventoryUI.refresh(player);
+    }
+
+    private boolean useHotbarSlotAtMouse() {
+        Vector3 mousePos = new Vector3(Gdx.input.getX(), Gdx.input.getY(), 0);
+        hud.getViewport().unproject(mousePos);
+
+        for (int i = 0; i < hud.getSlotHitboxes().length; i++) {
+            if (hud.getSlotHitboxes()[i].contains(mousePos.x, mousePos.y)) {
+                usePotionFromHotbar(i);
+                return true;
+            }
         }
 
-        player.useItem(inventorySlot);
-        inventoryUI.refresh(player);
+        return false;
     }
 
     private void handleShopInput() {
