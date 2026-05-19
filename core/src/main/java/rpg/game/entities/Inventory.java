@@ -24,6 +24,37 @@ public class Inventory {
         return null;
     }
 
+    public int getPotionSlotForHotbar(int hotbarSlot) {
+        if (hotbarSlot < 0) {
+            return -1;
+        }
+
+        int potionIndex = 0;
+        for (int i = 0; i < items.length; i++) {
+            if (isPotion(items[i])) {
+                if (potionIndex == hotbarSlot) {
+                    return i;
+                }
+                potionIndex++;
+            }
+        }
+
+        return -1;
+    }
+
+    public Item getPotionForHotbar(int hotbarSlot) {
+        int inventorySlot = getPotionSlotForHotbar(hotbarSlot);
+        if (inventorySlot == -1) {
+            return null;
+        }
+
+        return items[inventorySlot];
+    }
+
+    private boolean isPotion(Item item) {
+        return item != null && (item.getType() == ItemType.HP_POTION || item.getType() == ItemType.EXP_POTION);
+    }
+
     public Item getEquipment(int slot) {
         if (slot >= 0 && slot < equipment.length) return equipment[slot];
         return null;
@@ -54,13 +85,12 @@ public class Inventory {
     public boolean canEquip(Item item, int equipSlot) {
         if (item == null) return true; // Puste pole zawsze można zamienić
 
-        //Przy tworzeniu itemów w sklepie musisz używać tych typów!
         switch (equipSlot) {
-            case EQUIP_HELMET: return item.type.equals("HELMET");
-            case EQUIP_ARMOR: return item.type.equals("ARMOR");
-            case EQUIP_BOOTS: return item.type.equals("BOOTS");
-            case EQUIP_WEAPON: return item.type.equals("WEAPON");
-            case EQUIP_SHIELD: return item.type.equals("SHIELD");
+            case EQUIP_HELMET: return item.getType() == ItemType.HELMET;
+            case EQUIP_ARMOR: return item.getType() == ItemType.ARMOR;
+            case EQUIP_BOOTS: return item.getType() == ItemType.BOOTS;
+            case EQUIP_WEAPON: return item.getType() == ItemType.WEAPON;
+            case EQUIP_SHIELD: return item.getType() == ItemType.SHIELD;
             default: return false;
         }
     }

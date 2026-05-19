@@ -35,8 +35,9 @@ public class MapHandler {
         mapRenderer = new OrthogonalTiledMapRenderer(tiledMap, 1f);
 
         int tileW = tiledMap.getProperties().get("tilewidth", Integer.class);
+        int tileH = tiledMap.getProperties().get("tileheight", Integer.class);
         mapWidth = tiledMap.getProperties().get("width", Integer.class) * tileW;
-        mapHeight = tiledMap.getProperties().get("height", Integer.class) * tileW;
+        mapHeight = tiledMap.getProperties().get("height", Integer.class) * tileH;
 
         camera = new OrthographicCamera();
         camera.setToOrtho(false, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());

@@ -85,7 +85,7 @@ public class InventoryUI {
             eqCell.setBounds(equipCoords[i][0], equipCoords[i][1], 36, 36);
 
             if (eqItem != null) {
-                eqCell.add(new Image(eqItem.icon)).expand().fill();
+                eqCell.add(new Image(eqItem.getIcon())).expand().fill();
             }
 
             eqCell.addListener(new ClickListener() {
@@ -106,7 +106,7 @@ public class InventoryUI {
             slotCell.setTouchable(Touchable.enabled);
 
             if (item != null) {
-                slotCell.add(new Image(item.icon)).expand().fill();
+                slotCell.add(new Image(item.getIcon())).expand().fill();
             }
 
             slotCell.addListener(new ClickListener() {

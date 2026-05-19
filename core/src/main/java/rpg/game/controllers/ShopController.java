@@ -42,10 +42,10 @@ public class ShopController {
                 // Pobieramy przedmiot z WŁAŚCIWEGO miejsca na pełnej liście
                 Item item = shopUI.getItemsForSale().get(actualItemIndex);
 
-                if (player.getGold() >= item.price) {
+                if (player.getGold() >= item.getPrice()) {
                     if (player.getInventory().addItem(item)) {
-                        player.removeGold(item.price);
-                        System.out.println("Kupiono: " + item.name);
+                        player.removeGold(item.getPrice());
+                        System.out.println("Kupiono: " + item.getName());
                     } else {
                         System.out.println("BŁĄD: Brak miejsca w plecaku!");
                     }
@@ -71,10 +71,15 @@ public class ShopController {
     private void sellItem(int slotIndex, Player player) {
         Item itemToSell = player.getInventory().getItem(slotIndex);
         if (itemToSell != null) {
-            int refund = itemToSell.price / 2;
+            if (!itemToSell.isSellable()) {
+                System.out.println("Tego przedmiotu nie mozna sprzedac.");
+                return;
+            }
+
+            int refund = itemToSell.getPrice() / 2;
             player.addGold(refund);
             player.getInventory().removeItem(slotIndex);
-            System.out.println("Sprzedano z slotu " + slotIndex + ": " + itemToSell.name);
+            System.out.println("Sprzedano z slotu " + slotIndex + ": " + itemToSell.getName());
         }
     }
 }

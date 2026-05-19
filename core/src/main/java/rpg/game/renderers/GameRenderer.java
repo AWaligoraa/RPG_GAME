@@ -8,7 +8,9 @@ import rpg.game.entities.Player;
 import rpg.game.ui.DialogUI;
 import rpg.game.ui.Hud;
 import rpg.game.ui.InventoryUI;
+import rpg.game.ui.QuestTrackerUI;
 import rpg.game.ui.ShopUI;
+import rpg.game.utils.QuestState;
 import rpg.game.world.MapHandler;
 
 public class GameRenderer {
@@ -25,7 +27,9 @@ public class GameRenderer {
                        InventoryUI invUI,
                        ShopUI shopUI,
                        DialogUI dialogUI,
-                       java.util.List<rpg.game.entities.Orc> orcList) {
+                       java.util.List<rpg.game.entities.Orc> orcList,
+                       QuestTrackerUI questTrackerUI,
+                       QuestState questState) {
 
         // 1. Przygotowanie kamery i czyszczenie ekranu
         map.updateCamera(player.getCenterX(), player.getCenterY());
@@ -48,6 +52,7 @@ public class GameRenderer {
         // 3. RYSOWANIE INTERFEJSU (Kamera HUD / Viewport)
         // HUD rysuje się sam (ma własne batch.begin/end i viewport)
         hud.draw(batch, player);
+        questTrackerUI.draw(batch, hud.getViewport(), questState);
 
         // UI (Scene2D) korzystają z własnych Stage
         invUI.render(delta);

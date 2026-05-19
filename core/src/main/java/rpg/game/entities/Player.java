@@ -36,8 +36,8 @@ public class Player {
     private float y = 250;
     private float speed = 360;
     private int gold = 2000;
-    private int hp = 20;
-    private int maxHp = 100;
+    private int hp = 2000;
+    private int maxHp = 2000;
     private int exp = 30;
     private int requiredExp = 100;
 
@@ -200,7 +200,7 @@ public class Player {
         Item weapon = inventory.getEquipment(3);
 
         if (weapon != null) {
-            return weapon.value;
+            return weapon.getValue();
         }
         return 1;
     }
@@ -232,36 +232,29 @@ public class Player {
         System.out.println("Wypito miksturę (+ " + amount + " HP)! Aktualne zdrowie: " + this.hp + "/" + this.maxHp);
     }
 
+    public void addExp(int amount) {
+        this.exp += amount;
+        if (this.exp > this.requiredExp) {
+            this.exp = this.requiredExp;
+        }
+
+        System.out.println("Zdobyto +" + amount + " EXP! Aktualne doswiadczenie: " + this.exp + "/" + this.requiredExp);
+    }
+
     public void useItem(int inventorySlotIndex) {
         if (this.hp <= 0) return; // Martwy nie pije
 
         Item item = this.getInventory().getItem(inventorySlotIndex);
         if (item == null) return;
 
-        // Sprawdzamy ogólnie, czy to mikstura
-        if (item.getType().equals("POTION")) {
+        if (item.getType() == ItemType.HP_POTION) {
+            this.heal(item.getValue());
+            this.getInventory().removeItemByIndex(inventorySlotIndex);
+            return;
+        }
 
-            int healAmount = 0;
-            String itemNameLower = item.getName().toLowerCase();
-
-            // 1. MAŁA MIKSTURA (np. leczy 20 HP)
-            if (itemNameLower.contains("Mala") || itemNameLower.contains("mala")) {
-                healAmount = 20;
-            }
-            // 2. ŚREDNIA MIKSTURA (np. leczy 50 HP)
-            else if (itemNameLower.contains("Srednia") || itemNameLower.contains("srednia")) {
-                healAmount = 50;
-            }
-            // 3. DUŻA MIKSTURA (np. leczy 100 HP)
-            else if (itemNameLower.contains("Duza") || itemNameLower.contains("duza")) {
-                healAmount = 100;
-            }
-            else {
-                healAmount = 25;
-            }
-
-            this.heal(healAmount);
-
+        if (item.getType() == ItemType.EXP_POTION) {
+            this.addExp(item.getValue());
             this.getInventory().removeItemByIndex(inventorySlotIndex);
             return;
         }

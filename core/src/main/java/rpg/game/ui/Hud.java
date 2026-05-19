@@ -1,179 +1,240 @@
 package rpg.game.ui;
 
-import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.Input;
-import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
-import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.math.MathUtils;
+import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.gdx.scenes.scene2d.Group;
+import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.badlogic.gdx.scenes.scene2d.ui.Image;
+import com.badlogic.gdx.scenes.scene2d.ui.Label;
+import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
 import rpg.game.entities.Item;
 import rpg.game.entities.Player;
-import com.badlogic.gdx.math.Rectangle;
 
 public class Hud {
-    private Texture panelDrewno;
-    private Texture pustePaski;
-    private Texture monetyIcon;
-    private Texture background;
-    private Texture hpVial; // Grafika czerwonego kółka
-    private TextureRegion hpRegion;
-    private Texture expVial;
-    private TextureRegion expRegion;
-    private Texture shopSheet;
-    private TextureRegion slotRegion;
-    private Texture iconsSheet;
-    private BitmapFont font;
-    private Viewport viewport;
-    private Rectangle[] slotHitboxes;
+    private static final float SCALE = 4f;
+    private static final float MARGIN = 12f;
+    private static final float HP_BAR_X = 28f;
+    private static final float HP_BAR_Y = 20f;
+    private static final float HP_BAR_W = 52f;
+    private static final float HP_BAR_H = 2f;
+    private static final float EXP_BAR_X = 30f;
+    private static final float EXP_BAR_Y = 15f;
+    private static final float EXP_BAR_W = 42f;
+    private static final float EXP_BAR_H = 2f;
+    private static final float GOLD_TEXT_X = 40f;
+    private static final float GOLD_TEXT_Y = 11f;
 
-    //USTAWIENIA SKALOWANIA
-    private static final float SCALE_FACTOR = 1.2f;
+    private static final int HOTBAR_SLOTS = 6;
+    private static final float HOTBAR_SCALE = 3f;
+    private static final float HOTBAR_BOTTOM_MARGIN = 0f;
+    private static final float SLOT_START_X = 9f;
+    private static final float SLOT_Y = 5f;
+    private static final float SLOT_SIZE = 13f;
+    private static final float SLOT_STEP = 14f;
+    private static final float SLOT_ICON_PADDING = 1f;
 
-    private float slotSize = 35f; // Rozmiar pojedynczego kwadratu
-    private float slotPadding = 9f; // Odstęp między slotami
-
-    //Pozycja czerwonego kolka
-    private float hpOffsetX = 244;
-    private float hpOffsetY = -29;
-    private float hpOrbBaseSize = 109;
-
-    private float expOffsetX = 12;
-    private float expOffsetY = 45;
-    private float expMaxWidth = 573; // Maksymalna szerokość paska przy 100% expa
-    private float expHeight = 12;
+    private final Stage stage;
+    private final Group root;
+    private final Group hotbarRoot;
+    private final Rectangle[] slotHitboxes;
+    private final Texture characterTexture;
+    private final Texture hpBarTexture;
+    private final Texture expBarTexture;
+    private final Texture hotbarFrameTexture;
+    private final Texture hotbarSlotsTexture;
+    private final TextureRegion hpBarRegion;
+    private final TextureRegion expBarRegion;
+    private final Image characterImage;
+    private final Image hpBarImage;
+    private final Image expBarImage;
+    private final Image hotbarFrameImage;
+    private final Image hotbarSlotsImage;
+    private final Image[] hotbarItemImages;
+    private final BitmapFont goldFont;
+    private final Label goldLabel;
 
     public Hud() {
-        // Wczytywanie tekstur
-        panelDrewno = new Texture("ui/ramka.png");
-        pustePaski = new Texture("ui/interfejs.png");
-        monetyIcon = new Texture("ui/monety.png");
-        background = new Texture("ui/tloDoPisania.png");
+        stage = new Stage(new ScreenViewport());
+        root = new Group();
+        hotbarRoot = new Group();
 
-        // Tekstura kółka HP
-        hpVial = new Texture("ui/—Pngtree—circle clipart red circle_5553126.png");
-        hpRegion = new TextureRegion(hpVial);
-
-        expVial = new Texture("ui/pngeggulepszone.png");
-        expRegion = new TextureRegion(expVial);
-
-        shopSheet = new Texture("ui/oneItemSlotToRepeat.png");
-        slotRegion = new TextureRegion(shopSheet, 0, 0, 32, 32);
-
-        iconsSheet = new Texture("ui/Icons.png");
-
-        slotHitboxes = new Rectangle[6];
-        for (int i = 0; i < 6; i++) {
+        slotHitboxes = new Rectangle[HOTBAR_SLOTS];
+        hotbarItemImages = new Image[HOTBAR_SLOTS];
+        for (int i = 0; i < HOTBAR_SLOTS; i++) {
             slotHitboxes[i] = new Rectangle();
         }
 
-        font = new BitmapFont();
-        font.setColor(Color.WHITE);
+        characterTexture = new Texture("ui/hud/CharacterHUD.png");
+        characterTexture.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
 
-        viewport = new ScreenViewport();
+        hpBarTexture = new Texture("ui/hud/HpBar.png");
+        hpBarTexture.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
+        hpBarRegion = new TextureRegion(hpBarTexture);
+
+        expBarTexture = new Texture("ui/hud/ExpBar.png");
+        expBarTexture.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
+        expBarRegion = new TextureRegion(expBarTexture);
+
+        hotbarFrameTexture = new Texture("ui/hud/ramka.png");
+        hotbarFrameTexture.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
+
+        hotbarSlotsTexture = new Texture("ui/hud/sloty.png");
+        hotbarSlotsTexture.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
+
+        characterImage = new Image(new TextureRegionDrawable(new TextureRegion(characterTexture)));
+        characterImage.setSize(characterTexture.getWidth() * SCALE, characterTexture.getHeight() * SCALE);
+        characterImage.setPosition(0f, 0f);
+
+        hpBarImage = new Image(new TextureRegionDrawable(hpBarRegion));
+        hpBarImage.setPosition(HP_BAR_X * SCALE, HP_BAR_Y * SCALE);
+        hpBarImage.setSize(HP_BAR_W * SCALE, HP_BAR_H * SCALE);
+
+        expBarImage = new Image(new TextureRegionDrawable(expBarRegion));
+        expBarImage.setPosition(EXP_BAR_X * SCALE, EXP_BAR_Y * SCALE);
+        expBarImage.setSize(EXP_BAR_W * SCALE, EXP_BAR_H * SCALE);
+
+        goldFont = FontFactory.createFont(27, Color.WHITE);
+        Label.LabelStyle goldStyle = new Label.LabelStyle(goldFont, Color.WHITE);
+        goldLabel = new Label("", goldStyle);
+        goldLabel.setPosition(GOLD_TEXT_X * SCALE, GOLD_TEXT_Y * SCALE);
+
+        root.setSize(characterImage.getWidth(), characterImage.getHeight());
+        root.addActor(characterImage);
+        root.addActor(hpBarImage);
+        root.addActor(expBarImage);
+        root.addActor(goldLabel);
+        stage.addActor(root);
+
+        hotbarFrameImage = new Image(new TextureRegionDrawable(new TextureRegion(hotbarFrameTexture)));
+        hotbarFrameImage.setSize(hotbarFrameTexture.getWidth() * HOTBAR_SCALE, hotbarFrameTexture.getHeight() * HOTBAR_SCALE);
+        hotbarFrameImage.setPosition(0f, 0f);
+
+        hotbarSlotsImage = new Image(new TextureRegionDrawable(new TextureRegion(hotbarSlotsTexture)));
+        hotbarSlotsImage.setSize(hotbarSlotsTexture.getWidth() * HOTBAR_SCALE, hotbarSlotsTexture.getHeight() * HOTBAR_SCALE);
+        hotbarSlotsImage.setPosition(0f, 0f);
+
+        hotbarRoot.setSize(hotbarFrameImage.getWidth(), hotbarFrameImage.getHeight());
+        hotbarRoot.addActor(hotbarFrameImage);
+        hotbarRoot.addActor(hotbarSlotsImage);
+
+        for (int i = 0; i < HOTBAR_SLOTS; i++) {
+            Image itemImage = new Image();
+            itemImage.setVisible(false);
+            itemImage.setSize(SLOT_SIZE * HOTBAR_SCALE, SLOT_SIZE * HOTBAR_SCALE);
+            itemImage.setPosition((SLOT_START_X + i * SLOT_STEP) * HOTBAR_SCALE, SLOT_Y * HOTBAR_SCALE);
+            hotbarItemImages[i] = itemImage;
+            hotbarRoot.addActor(itemImage);
+        }
+
+        stage.addActor(hotbarRoot);
     }
 
-    public void draw(SpriteBatch batch, Player player) {
-        batch.setProjectionMatrix(viewport.getCamera().combined);
-        batch.begin();
+    public void draw(com.badlogic.gdx.graphics.g2d.SpriteBatch batch, Player player) {
+        updatePosition();
+        updateHpBar(player);
+        updateExpBar(player);
+        updateGold(player);
+        updateHotbar(player);
+        stage.act();
+        stage.draw();
+    }
 
-        float screenW = viewport.getWorldWidth();
+    private void updatePosition() {
+        float rootY = stage.getViewport().getWorldHeight() - root.getHeight() - MARGIN;
+        root.setPosition(MARGIN, rootY);
 
-        // Obliczamy wymiary całego interfejsu po skalowaniu
-        float scaledInterfejsW = pustePaski.getWidth() * SCALE_FACTOR;
-        float scaledInterfejsH = pustePaski.getHeight() * SCALE_FACTOR;
+        float hotbarX = (stage.getViewport().getWorldWidth() - hotbarRoot.getWidth()) / 2f;
+        hotbarRoot.setPosition(hotbarX, HOTBAR_BOTTOM_MARGIN);
+    }
 
-        // Centrowanie interfejsu na dole ekranu
-        float interfejsX = (screenW / 2f) - (scaledInterfejsW / 2f);
-        float interfejsY = 0;
+    private void updateHpBar(Player player) {
+        float hpPct = MathUtils.clamp((float) player.getHp() / player.getMaxHp(), 0f, 1f);
+        int sourceW = Math.max(1, Math.round(hpBarTexture.getWidth() * hpPct));
+        hpBarRegion.setRegion(0, 0, sourceW, hpBarTexture.getHeight());
 
-        // 1. WARSTWA: DREWIENKO (Tło pod wszystkim)
-        batch.draw(panelDrewno, 0, 0, screenW, 45 * SCALE_FACTOR);
+        hpBarImage.setDrawable(new TextureRegionDrawable(hpBarRegion));
+        hpBarImage.setWidth(HP_BAR_W * hpPct * SCALE);
+    }
 
-        //2. RYSOWANIE 5 SLOTÓW NA LEWO
-        float totalHotbarWidth = (slotSize + slotPadding) * 6;
-        float przesuniecieWPrawo = 230f;
+    private void updateExpBar(Player player) {
+        float expPct = MathUtils.clamp((float) player.getExp() / player.getRequiredExp(), 0f, 1f);
+        int sourceW = Math.max(1, Math.round(expBarTexture.getWidth() * expPct));
+        expBarRegion.setRegion(0, 0, sourceW, expBarTexture.getHeight());
 
-        float hotbarX = interfejsX - totalHotbarWidth + przesuniecieWPrawo;
+        expBarImage.setDrawable(new TextureRegionDrawable(expBarRegion));
+        expBarImage.setWidth(EXP_BAR_W * expPct * SCALE);
+    }
 
-        for (int i = 0; i < 6; i++) {
-            float x = hotbarX + i * (slotSize + slotPadding);
-            batch.draw(slotRegion, x, 10, slotSize, slotSize);
+    private void updateGold(Player player) {
+        goldLabel.setText(String.valueOf(player.getGold()));
+    }
 
-            // AKTUALIZACJA HITBOXA (dodaj tę linię):
-            slotHitboxes[i].set(x, 10, slotSize, slotSize);
+    private void updateHotbar(Player player) {
+        for (int i = 0; i < HOTBAR_SLOTS; i++) {
+            float localSlotX = (SLOT_START_X + i * SLOT_STEP) * HOTBAR_SCALE;
+            float localSlotY = SLOT_Y * HOTBAR_SCALE;
+            float slotX = hotbarRoot.getX() + localSlotX;
+            float slotY = hotbarRoot.getY() + localSlotY;
+            float slotSize = SLOT_SIZE * HOTBAR_SCALE;
+            slotHitboxes[i].set(slotX, slotY, slotSize, slotSize);
 
-            Item item = player.getInventory().getItem(i);
-            if (item != null) {
-                batch.draw(item.icon, x + 4, 12, slotSize - 8, slotSize - 8);
+            Item item = player.getInventory().getPotionForHotbar(i);
+            Image itemImage = hotbarItemImages[i];
+            if (item == null) {
+                itemImage.setVisible(false);
+            } else {
+                itemImage.setDrawable(new TextureRegionDrawable(item.getIcon()));
+                fitItemImageToSlot(itemImage, item.getIcon(), localSlotX, localSlotY);
+                itemImage.setVisible(true);
             }
         }
+    }
 
-        //3. WARSTWA: PASEK EXP
-        float expPct = (float) player.getExp() / player.getRequiredExp();
-        int textureWidthToCut = (int) (expVial.getWidth() * expPct);
-        if (textureWidthToCut > 0) {
-            expRegion.setRegion(0, 0, textureWidthToCut, expVial.getHeight());
-            batch.draw(expRegion,
-                interfejsX + (expOffsetX * SCALE_FACTOR),
-                interfejsY + (expOffsetY * SCALE_FACTOR),
-                (expMaxWidth * expPct) * SCALE_FACTOR,
-                expHeight * SCALE_FACTOR);
+    private void fitItemImageToSlot(Image itemImage, TextureRegion icon, float slotX, float slotY) {
+        float slotSize = SLOT_SIZE * HOTBAR_SCALE;
+        float maxIconSize = (SLOT_SIZE - SLOT_ICON_PADDING * 2f) * HOTBAR_SCALE;
+        float iconAspect = (float) icon.getRegionWidth() / icon.getRegionHeight();
+
+        float iconWidth;
+        float iconHeight;
+
+        if (iconAspect >= 1f) {
+            iconWidth = maxIconSize;
+            iconHeight = maxIconSize / iconAspect;
+        } else {
+            iconHeight = maxIconSize;
+            iconWidth = maxIconSize * iconAspect;
         }
-        //4. WARSTWA: ZDROWIE (ORB) - NA PIERWSZYM PLANIE
-        batch.draw(pustePaski, interfejsX, -4 * SCALE_FACTOR, scaledInterfejsW, scaledInterfejsH);
-        float hpPct = (float) player.getHp() / player.getMaxHp();
 
-        // Logika mapowania: 0 HP w kodzie = 20% wysokości na ekranie (płyn nie znika)
-        float minPct = 0.20f;
-        float visualHpPct = minPct + (hpPct * (1.0f - minPct));
-
-        int texW = hpVial.getWidth();
-        int texH = hpVial.getHeight();
-
-        // Obliczamy fragment tekstury do wycięcia (od dołu do góry)
-        int regionH = (int) (texH * visualHpPct);
-        hpRegion.setRegion(0, texH - regionH, texW, regionH);
-
-        // Rysowanie orba zdrowIA (skalowanie pozycji i rozmiaru)
-        // Używamy Twoich współrzędnych debugX (244) i debugY (-29)
-        batch.draw(hpRegion,
-            interfejsX + (hpOffsetX * SCALE_FACTOR),
-            interfejsY + (hpOffsetY * SCALE_FACTOR),
-            hpOrbBaseSize * SCALE_FACTOR,
-            (hpOrbBaseSize * visualHpPct) * SCALE_FACTOR);
-
-        // 5. WARSTWA: ZŁOTO I MONETY (Rysowane na końcu, na wierzchu)
-        float goldAreaX = interfejsX + (pustePaski.getWidth() - 170) * SCALE_FACTOR;
-
-        batch.draw(background, goldAreaX, 12 * SCALE_FACTOR, 120 * SCALE_FACTOR, 20 * SCALE_FACTOR);
-        batch.draw(monetyIcon, goldAreaX - (28 * SCALE_FACTOR), 10 * SCALE_FACTOR, 25 * SCALE_FACTOR, 25 * SCALE_FACTOR);
-
-        font.getData().setScale(1.2f * SCALE_FACTOR);
-        font.draw(batch, String.valueOf(player.getGold()), goldAreaX + (10f * SCALE_FACTOR), 28f * SCALE_FACTOR);
-
-        batch.end();
+        itemImage.setSize(iconWidth, iconHeight);
+        itemImage.setPosition(
+            slotX + (slotSize - iconWidth) / 2f,
+            slotY + (slotSize - iconHeight) / 2f
+        );
     }
 
     public void resize(int width, int height) {
-        viewport.update(width, height, true);
+        stage.getViewport().update(width, height, true);
     }
 
     public void dispose() {
-        panelDrewno.dispose();
-        pustePaski.dispose();
-        monetyIcon.dispose();
-        background.dispose();
-        hpVial.dispose();
-        expVial.dispose();
-        shopSheet.dispose();
-        font.dispose();
-        if (iconsSheet != null) iconsSheet.dispose();
+        stage.dispose();
+        characterTexture.dispose();
+        hpBarTexture.dispose();
+        expBarTexture.dispose();
+        hotbarFrameTexture.dispose();
+        hotbarSlotsTexture.dispose();
+        goldFont.dispose();
     }
+
     public Viewport getViewport() {
-        return viewport;
+        return stage.getViewport();
     }
 
     public Rectangle[] getSlotHitboxes() {
