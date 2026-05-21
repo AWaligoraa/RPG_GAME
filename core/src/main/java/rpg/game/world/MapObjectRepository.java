@@ -27,6 +27,23 @@ public class MapObjectRepository {
         return null;
     }
 
+    public String getPickupItemNameInArea(TiledMap map, Rectangle area) {
+        MapLayer layer = map.getLayers().get("Przedmioty");
+        if (layer == null) {
+            return null;
+        }
+
+        for (MapObject obj : layer.getObjects()) {
+            if (obj instanceof RectangleMapObject) {
+                Rectangle r = ((RectangleMapObject) obj).getRectangle();
+                if (area.overlaps(r)) {
+                    return obj.getName();
+                }
+            }
+        }
+        return null;
+    }
+
     public boolean pickUpItem(TiledMap map, Rectangle area, String itemName) {
         MapLayer layer = map.getLayers().get("Przedmioty");
         if (layer == null) return false;

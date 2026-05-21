@@ -25,6 +25,7 @@ public class Orc {
     private static final float DRAW_OFFSET_X = (DRAW_SIZE - HITBOX_W) / 2f;
     private static final float DRAW_OFFSET_Y = 6f;
     private static final int EXP_REWARD = 25;
+    private static final int ATTACK_DAMAGE = 12;
 
     private float x, y;
     private int hp = 50;
@@ -95,7 +96,6 @@ public class Orc {
         if (hp <= 0) {
             currentState = State.DYING;
             stateTime = 0f;
-            player.addGold(15);
             player.addExp(EXP_REWARD);
         } else {
             roamTimer = 0;
@@ -144,9 +144,8 @@ public class Orc {
                 }
 
                 if (orcAxeBox.overlaps(player.getBounds())) {
-                    player.takeDamage(5);
-                    // Odkomentowany i poprawiony komunikat o trafieniu:
-                    System.out.println("Ork trafił Cię toporem! (Brak uniku)");
+                    player.takeDamage(ATTACK_DAMAGE);
+                    System.out.println("Ork trafil Cie toporem! (Brak uniku)");
                 } else {
                     // Komunikat o udanym uniku:
                     System.out.println("Ork chybił! (Zrobiłeś unik)");
@@ -264,4 +263,12 @@ public class Orc {
     }
 
     public Rectangle getBounds() { return bounds; }
+
+    public float getDropCenterX() {
+        return x + HITBOX_W / 2f;
+    }
+
+    public float getDropCenterY() {
+        return y + HITBOX_H / 2f;
+    }
 }
