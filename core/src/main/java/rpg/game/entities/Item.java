@@ -37,6 +37,14 @@ public class Item {
         return value;
     }
 
+    public int getIconX() {
+        return icon.getRegionX();
+    }
+
+    public int getIconY() {
+        return icon.getRegionY();
+    }
+
     public boolean isSellable() {
         return type != ItemType.KEY && type != ItemType.QUEST_ITEM;
     }

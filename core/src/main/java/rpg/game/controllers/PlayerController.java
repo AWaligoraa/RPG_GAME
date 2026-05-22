@@ -12,6 +12,9 @@ import static rpg.game.utils.Direction.*;
 public class PlayerController {
 
     public void update(Player player, float delta, MapHandler mapHandler, java.util.List<rpg.game.entities.Orc> orcList) {
+        if (player.isDead()) {
+            return;
+        }
 
         player.updateAnimationTime(delta);
 

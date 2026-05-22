@@ -10,7 +10,7 @@ public class QuestState {
     private boolean completed = true;
 
     // Zadanie z bramą
-    private boolean isForestUnlocked = false;
+    private boolean isForestUnlocked = true;
     private boolean mysteriousPersonTalked = false;
 
     private boolean gateKeyFound = false;

@@ -19,12 +19,15 @@ import rpg.game.world.PortalController;
 import rpg.game.controllers.PlayerController;
 import rpg.game.ui.DialogUI;
 import rpg.game.ui.DialogOption;
+import rpg.game.ui.GameOverUI;
 import rpg.game.ui.InteractionPromptUI;
 import rpg.game.ui.QuestTrackerUI;
 import rpg.game.controllers.InteractionController;
 import rpg.game.renderers.GameRenderer;
 import rpg.game.controllers.ShopController;
 import rpg.game.utils.QuestState;
+import rpg.game.save.GameSaveData;
+import rpg.game.save.SaveManager;
 import rpg.game.world.GoldDropManager;
 import rpg.game.world.OrcManager;
 
@@ -42,6 +45,7 @@ public class GameScreen implements Screen {
     private QuestState questState;
     private QuestTrackerUI questTrackerUI;
     private InteractionPromptUI interactionPromptUI;
+    private GameOverUI gameOverUI;
 
     private Hud hud;
     private InventoryUI inventoryUI;
@@ -58,22 +62,31 @@ public class GameScreen implements Screen {
     private GoldDropManager goldDropManager;
 
     public GameScreen(MyGDXGame game) {
+        this(game, null);
+    }
+
+    public GameScreen(MyGDXGame game, GameSaveData saveData) {
         this.game = game;
-        portalController = new rpg.game.world.PortalController(this);
+        portalController = new PortalController(this);
 
         iconsTexture = new Texture("ui/#2 - Transparent Icons & Drop Shadow.png");
 
         shopSheet = new Texture("ui/Shop.png");
         shopUI = new ShopUI(shopSheet, iconsTexture);
 
-        // Wczytujemy mapę i tworzymy postać gracza
         questState = new QuestState();
-        mapHandler = new MapHandler(GameConfig.MAP_MAIN); // Wczytuje mainLocation.tmx
-        mapHandler.setQuestState(questState);
         player = new Player();
 
         goldDropManager = new GoldDropManager(iconsTexture);
         orcManager = new OrcManager(goldDropManager);
+
+        if (saveData != null && saveData.mapPath != null) {
+            SaveManager.applyTo(player, questState, saveData, iconsTexture);
+            mapHandler = new MapHandler(saveData.mapPath);
+        } else {
+            mapHandler = new MapHandler(GameConfig.MAP_MAIN);
+        }
+        mapHandler.setQuestState(questState);
 
         hud = new Hud();
         inventoryUI = new InventoryUI();
@@ -85,6 +98,15 @@ public class GameScreen implements Screen {
         shopController = new ShopController(shopUI, hud);
         questTrackerUI = new QuestTrackerUI();
         interactionPromptUI = new InteractionPromptUI();
+        gameOverUI = new GameOverUI();
+    }
+
+    public void saveGame() {
+        SaveManager.save(SaveManager.createFrom(
+            player,
+            questState,
+            mapHandler.getCurrentMapPath()
+        ));
     }
 
     @Override
@@ -100,6 +122,8 @@ public class GameScreen implements Screen {
                 updateWorld(delta);
             } else if (mode == GameMode.MESSAGE) {
                 handleMessageInput();
+            } else if (mode == GameMode.GAME_OVER) {
+                // Wejscie obslugiwane przez GameOverUI (Stage)
             }
         }
 
@@ -117,9 +141,14 @@ public class GameScreen implements Screen {
 
         renderer.render(delta, mapHandler, player, hud, inventoryUI, shopUI, dialogUI, visibleOrcs,
             questTrackerUI, questState, interactionPromptUI, interactionHint, goldDropManager);
+
+        gameOverUI.render(delta);
     }
 
     private boolean handleGlobalInput() {
+        if (mode == GameMode.GAME_OVER) {
+            return false;
+        }
 
         if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE) || Gdx.input.isKeyJustPressed(Input.Keys.E)) {
 
@@ -136,6 +165,7 @@ public class GameScreen implements Screen {
                     toggleInventory();
                     return true;
                 } else if (mode == GameMode.PLAYING) {
+                    saveGame();
                     game.setScreen(new MainMenuScreen(game));
                     dispose();
                     return true;
@@ -250,6 +280,33 @@ public class GameScreen implements Screen {
         }
 
         portalController.checkPortals(player, mapHandler);
+
+        if (player.isDead()) {
+            showGameOver();
+        }
+    }
+
+    private void showGameOver() {
+        if (mode == GameMode.GAME_OVER) {
+            return;
+        }
+
+        if (inventoryUI.isVisible()) {
+            inventoryUI.toggleVisibility();
+        }
+        if (shopUI.isOpen()) {
+            closeShop();
+        }
+        hideMessage();
+
+        mode = GameMode.GAME_OVER;
+        gameOverUI.show(this::restartAfterDeath);
+    }
+
+    private void restartAfterDeath() {
+        SaveManager.deleteSave();
+        game.setScreen(new GameScreen(game));
+        dispose();
     }
 
     public void openShop() {
@@ -336,6 +393,7 @@ public class GameScreen implements Screen {
 
         inventoryUI.resize(width, height);
         dialogUI.resize(width, height);
+        gameOverUI.resize(width, height);
     }
 
     @Override
@@ -350,6 +408,7 @@ public class GameScreen implements Screen {
         dialogUI.dispose();
         questTrackerUI.dispose();
         interactionPromptUI.dispose();
+        gameOverUI.dispose();
         orcManager.dispose();
     }
 
