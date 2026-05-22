@@ -5,9 +5,9 @@ import java.util.List;
 
 public class QuestState {
     // Zadanie z dziadkiem
-    private boolean grandfatherTalked = false;
-    private boolean swordFound = false;
-    private boolean completed = false;
+    private boolean grandfatherTalked = true;
+    private boolean swordFound = true;
+    private boolean completed = true;
 
     // Zadanie z bramą
     private boolean isForestUnlocked = false;

@@ -18,6 +18,7 @@ public class OrcManager {
     private static final int MAX_SPAWN_ATTEMPTS = 10;
 
     private final List<Orc> orcs = new ArrayList<>();
+    private final GoldDropManager goldDropManager;
     private final Texture idleTexture;
     private final Texture walkTexture;
     private final Texture attackTexture;
@@ -25,7 +26,8 @@ public class OrcManager {
 
     private float spawnTimer = 0f;
 
-    public OrcManager() {
+    public OrcManager(GoldDropManager goldDropManager) {
+        this.goldDropManager = goldDropManager;
         idleTexture = new Texture("graphics/characters/orc1_idle_full.png");
         walkTexture = new Texture("graphics/characters/orc1_walk_full.png");
         attackTexture = new Texture("graphics/characters/orc1_attack_full.png");
@@ -39,11 +41,17 @@ public class OrcManager {
             spawnOrc(mapHandler);
         }
 
-        orcs.removeIf(orc -> orc.currentState == Orc.State.DEAD);
-
         for (Orc orc : orcs) {
             orc.update(delta, player, mapHandler);
         }
+
+        orcs.removeIf(orc -> {
+            if (orc.currentState == Orc.State.DEAD) {
+                goldDropManager.spawn(orc.getDropCenterX(), orc.getDropCenterY(), GoldDropManager.ORC_GOLD_AMOUNT);
+                return true;
+            }
+            return false;
+        });
     }
 
     public List<Orc> getOrcs() {

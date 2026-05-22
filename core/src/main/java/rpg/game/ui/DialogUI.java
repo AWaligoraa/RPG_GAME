@@ -13,8 +13,12 @@ import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
+import com.badlogic.gdx.Input;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class DialogUI {
     private static final float PANEL_WIDTH = 800f;
@@ -31,8 +35,15 @@ public class DialogUI {
     private final Label messageLabel;
     private final Table optionsTable;
 
+    private static final int[] OPTION_KEYS = {
+        Input.Keys.NUM_1, Input.Keys.NUM_2, Input.Keys.NUM_3,
+        Input.Keys.NUM_4, Input.Keys.NUM_5, Input.Keys.NUM_6,
+        Input.Keys.NUM_7, Input.Keys.NUM_8, Input.Keys.NUM_9
+    };
+
     private boolean isVisible = false;
     private Runnable closeAction;
+    private DialogOption[] currentOptions = new DialogOption[0];
 
     private final BitmapFont font;
     private final TextButton.TextButtonStyle optionStyle;
@@ -93,20 +104,51 @@ public class DialogUI {
         messageLabel.setText(message);
         optionsTable.clearChildren();
 
-        for (int i = 0; i < options.length; i++) {
-            DialogOption option = options[i];
+        List<DialogOption> validOptions = new ArrayList<>();
+        for (DialogOption option : options) {
             if (option != null && option.getText() != null) {
-                addOption(i + 1, option.getText(), option.getAction());
+                validOptions.add(option);
             }
+        }
+        currentOptions = validOptions.toArray(new DialogOption[0]);
+
+        for (int i = 0; i < currentOptions.length; i++) {
+            DialogOption option = currentOptions[i];
+            addOption(i + 1, option.getText(), option.getAction());
         }
 
         isVisible = true;
         rootTable.setVisible(true);
     }
 
+    public boolean handleKeyboardSelection() {
+        if (!isVisible || currentOptions.length == 0) {
+            return false;
+        }
+
+        int limit = Math.min(currentOptions.length, OPTION_KEYS.length);
+        for (int i = 0; i < limit; i++) {
+            if (Gdx.input.isKeyJustPressed(OPTION_KEYS[i])) {
+                selectOption(i);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void selectOption(int index) {
+        DialogOption option = currentOptions[index];
+        if (option.getAction() != null) {
+            option.getAction().run();
+        } else if (isExitOption(option.getText()) && closeAction != null) {
+            closeAction.run();
+        }
+    }
+
     public void hide() {
         isVisible = false;
         rootTable.setVisible(false);
+        currentOptions = new DialogOption[0];
     }
 
     public boolean isVisible() { return isVisible; }

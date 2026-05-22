@@ -28,6 +28,8 @@ public class Player {
 
     //lvl liczony wzorem lvl * 100
     private static final int EXP_PER_LEVEL = 100;
+    /** Kazde 10 pkt obrony redukuje otrzymywane obrazenia o 1 (np. 40 obrony = -4 dmg). */
+    private static final int ARMOR_PER_DAMAGE_REDUCTION = 10;
 
     // Grafika i animacje
     private Texture[] textures = new Texture[12];
@@ -41,7 +43,7 @@ public class Player {
     private int gold = 2000;
     private int hp = 2000;
     private int maxHp = 2000;
-    private int exp = 30;
+    private int exp = 0;
     private int level = 1;
     private int requiredExp = calculateRequiredExp(level);
 
@@ -205,7 +207,7 @@ public class Player {
     }
 
     public int getDamage() {
-        Item weapon = inventory.getEquipment(3);
+        Item weapon = inventory.getEquipment(Inventory.EQUIP_WEAPON);
 
         if (weapon != null) {
             return weapon.getValue();
@@ -213,15 +215,52 @@ public class Player {
         return 1;
     }
 
+    public int getTotalDefense() {
+        int total = 0;
+        for (int slot = 0; slot < 5; slot++) {
+            if (slot == Inventory.EQUIP_WEAPON) {
+                continue;
+            }
+            Item item = inventory.getEquipment(slot);
+            if (item != null && isDefenseItem(item.getType())) {
+                total += item.getValue();
+            }
+        }
+        return total;
+    }
+
+    public int getDamageReduction() {
+        return getTotalDefense() / ARMOR_PER_DAMAGE_REDUCTION;
+    }
+
+    private boolean isDefenseItem(ItemType type) {
+        return type == ItemType.ARMOR
+            || type == ItemType.HELMET
+            || type == ItemType.BOOTS
+            || type == ItemType.SHIELD;
+    }
+
     public Direction getCurrentDirection() { return currentDirection; }
 
-    public void takeDamage(int dmg) {
-        if (this.hp <= 0) return;
+    public void takeDamage(int rawDamage) {
+        if (this.hp <= 0 || rawDamage <= 0) {
+            return;
+        }
 
-        this.hp -= dmg;
-        if (this.hp < 0) this.hp = 0;
+        int reduction = getDamageReduction();
+        int actualDamage = Math.max(0, rawDamage - reduction);
 
-        System.out.println("Otrzymałeś " + dmg + " DMG! Twoje HP: " + this.hp + "/" + this.maxHp);
+        this.hp -= actualDamage;
+        if (this.hp < 0) {
+            this.hp = 0;
+        }
+
+        if (reduction > 0) {
+            System.out.println("Otrzymales " + actualDamage + " DMG (-" + reduction + " od pancerza, obrona: "
+                + getTotalDefense() + ")! HP: " + this.hp + "/" + this.maxHp);
+        } else {
+            System.out.println("Otrzymales " + actualDamage + " DMG! HP: " + this.hp + "/" + this.maxHp);
+        }
 
         if (this.hp <= 0) {
             System.out.println("Zginąłeś! Gra skończona (Game Over).");

@@ -8,6 +8,8 @@ import rpg.game.entities.ItemType;
 import rpg.game.entities.NPC;
 import rpg.game.ui.DialogOption;
 import rpg.game.utils.QuestState;
+import rpg.game.world.GoldDrop;
+import rpg.game.world.GoldDropManager;
 import rpg.game.world.MapHandler;
 import rpg.game.screens.GameScreen;
 
@@ -19,12 +21,54 @@ public class InteractionController {
         this.gameScreen = gameScreen;
     }
 
-    public void handleInteraction(Player player, MapHandler mapHandler) {
-        Rectangle interactionArea = new Rectangle(
+    public static Rectangle createInteractionArea(Player player) {
+        return new Rectangle(
             player.getBounds().x - 30,
             player.getBounds().y - 30,
             76, 76
         );
+    }
+
+    public String getInteractionHint(Player player, MapHandler mapHandler) {
+        Rectangle interactionArea = createInteractionArea(player);
+        GoldDrop goldDrop = gameScreen.getGoldDropManager().findInArea(interactionArea);
+        if (goldDrop != null) {
+            return "Podnies: " + goldDrop.getAmount() + " zlota [E]";
+        }
+
+        QuestState qs = gameScreen.getQuestState();
+
+        if (qs.isGrandfatherTalked() && !qs.isSwordFound()) {
+            String item = mapHandler.getPickupItemNameInArea(interactionArea);
+            if ("miecz".equals(item)) {
+                return "Podnies: Stary Miecz [E]";
+            }
+        }
+
+        if (qs.isMysteriousPersonTalked() && !qs.isGateKeyFound()) {
+            String item = mapHandler.getPickupItemNameInArea(interactionArea);
+            if ("klucz_brama".equals(item)) {
+                return "Podnies: Klucz do bramy [E]";
+            }
+        }
+
+        if (mapHandler.getSignText(interactionArea) != null) {
+            return "Przeczytaj [E]";
+        }
+
+        if (mapHandler.getNPCAt(interactionArea) != null) {
+            return "Rozmawiaj [E]";
+        }
+
+        return null;
+    }
+
+    public void handleInteraction(Player player, MapHandler mapHandler) {
+        Rectangle interactionArea = createInteractionArea(player);
+
+        if (gameScreen.getGoldDropManager().tryPickup(interactionArea, player)) {
+            return;
+        }
 
         QuestState qs = gameScreen.getQuestState();
 
@@ -128,7 +172,6 @@ public class InteractionController {
                     "Masz klucz! Niesamowite. Czy jestes gotow, abym otworzyl brame do Zarazonego Lasu?",
                     new DialogOption("Tak, wpusc mnie!", () -> {
                         qs.setForestUnlocked(true);
-                        mapHandler.setBramaOtwarta(true);
 
                         // ZMIANA: Zabieramy klucz z ekwipunku gracza!
                         player.getInventory().removeItemByName("Klucz do bramy");

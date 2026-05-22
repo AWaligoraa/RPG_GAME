@@ -138,7 +138,9 @@ public class ShopUI {
             font.draw(batch, "Daje: +" + item.getValue() + " EXP", tx, ty);
         } else if (item.getType() == ItemType.ARMOR || item.getType() == ItemType.HELMET ||
             item.getType() == ItemType.BOOTS || item.getType() == ItemType.SHIELD) {
-            font.draw(batch, "Obrona: +" + item.getValue(), tx, ty);
+            int dmgReduction = item.getValue() / 10;
+            font.draw(batch, "Obrona: +" + item.getValue(), tx, ty + 20);
+            font.draw(batch, "Redukcja dmg: -" + dmgReduction, tx, ty);
         }
         font.setColor(com.badlogic.gdx.graphics.Color.WHITE);
     }

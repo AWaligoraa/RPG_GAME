@@ -10,6 +10,7 @@ import com.badlogic.gdx.maps.tiled.TmxMapLoader;
 import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Array;
+import rpg.game.utils.QuestState;
 
 public class MapHandler {
     private TiledMap tiledMap;
@@ -21,8 +22,7 @@ public class MapHandler {
 
     private String currentMapPath;
 
-    // --- ZMIENNA DO QUESTA Z BRAMĄ ---
-    private boolean bramaOtwarta = false;
+    private QuestState questState;
 
     // Pod-moduły
     private final CollisionMap collisionMap = new CollisionMap();
@@ -75,7 +75,7 @@ public class MapHandler {
                 if ("Brama".equals(object.getName()) && object instanceof RectangleMapObject) {
                     Rectangle bramaRect = ((RectangleMapObject) object).getRectangle();
 
-                    if (bounds.overlaps(bramaRect) && !bramaOtwarta) {
+                    if (bounds.overlaps(bramaRect) && !isGateOpen()) {
                         return true;
                     }
                 }
@@ -84,8 +84,12 @@ public class MapHandler {
 
         return false;
     }
-    public void setBramaOtwarta(boolean otwarta) {
-        this.bramaOtwarta = otwarta;
+    public void setQuestState(QuestState questState) {
+        this.questState = questState;
+    }
+
+    private boolean isGateOpen() {
+        return questState != null && questState.isForestUnlocked();
     }
 
     // Delegacja zadań
@@ -93,6 +97,7 @@ public class MapHandler {
     public rpg.game.entities.NPC getNPCAt(Rectangle area) { return npcManager.getAt(area); }
     public MapObject getPortalAt(Rectangle bounds) { return repository.getPortal(tiledMap, bounds); }
     public String getSignText(Rectangle area) { return repository.getSignText(tiledMap, area); }
+    public String getPickupItemNameInArea(Rectangle area) { return repository.getPickupItemNameInArea(tiledMap, area); }
     public boolean pickUpItem(Rectangle area, String name) { return repository.pickUpItem(tiledMap, area, name); }
 
     public void renderBackground() { mapRenderer.render(bgLayers); }

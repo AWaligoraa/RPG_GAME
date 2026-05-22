@@ -19,11 +19,13 @@ import rpg.game.world.PortalController;
 import rpg.game.controllers.PlayerController;
 import rpg.game.ui.DialogUI;
 import rpg.game.ui.DialogOption;
+import rpg.game.ui.InteractionPromptUI;
 import rpg.game.ui.QuestTrackerUI;
 import rpg.game.controllers.InteractionController;
 import rpg.game.renderers.GameRenderer;
 import rpg.game.controllers.ShopController;
 import rpg.game.utils.QuestState;
+import rpg.game.world.GoldDropManager;
 import rpg.game.world.OrcManager;
 
 import java.util.Collections;
@@ -39,6 +41,7 @@ public class GameScreen implements Screen {
     private ShopController shopController;
     private QuestState questState;
     private QuestTrackerUI questTrackerUI;
+    private InteractionPromptUI interactionPromptUI;
 
     private Hud hud;
     private InventoryUI inventoryUI;
@@ -52,6 +55,7 @@ public class GameScreen implements Screen {
     private GameMode mode = GameMode.PLAYING;
 
     private OrcManager orcManager;
+    private GoldDropManager goldDropManager;
 
     public GameScreen(MyGDXGame game) {
         this.game = game;
@@ -63,10 +67,13 @@ public class GameScreen implements Screen {
         shopUI = new ShopUI(shopSheet, iconsTexture);
 
         // Wczytujemy mapę i tworzymy postać gracza
+        questState = new QuestState();
         mapHandler = new MapHandler(GameConfig.MAP_MAIN); // Wczytuje mainLocation.tmx
+        mapHandler.setQuestState(questState);
         player = new Player();
 
-        orcManager = new OrcManager();
+        goldDropManager = new GoldDropManager(iconsTexture);
+        orcManager = new OrcManager(goldDropManager);
 
         hud = new Hud();
         inventoryUI = new InventoryUI();
@@ -76,8 +83,8 @@ public class GameScreen implements Screen {
         interactionController = new InteractionController(this);
         renderer = new GameRenderer(game.batch);
         shopController = new ShopController(shopUI, hud);
-        this.questState = new QuestState();
         questTrackerUI = new QuestTrackerUI();
+        interactionPromptUI = new InteractionPromptUI();
     }
 
     @Override
@@ -104,7 +111,12 @@ public class GameScreen implements Screen {
             visibleOrcs = Collections.emptyList();
         }
 
-        renderer.render(delta, mapHandler, player, hud, inventoryUI, shopUI, dialogUI, visibleOrcs, questTrackerUI, questState);
+        String interactionHint = mode == GameMode.PLAYING
+            ? interactionController.getInteractionHint(player, mapHandler)
+            : null;
+
+        renderer.render(delta, mapHandler, player, hud, inventoryUI, shopUI, dialogUI, visibleOrcs,
+            questTrackerUI, questState, interactionPromptUI, interactionHint, goldDropManager);
     }
 
     private boolean handleGlobalInput() {
@@ -132,19 +144,15 @@ public class GameScreen implements Screen {
         }
 
         if (mode == GameMode.PLAYING) {
+            if (useHotbarWithKeyAndMouseCombo()) {
+                return true;
+            }
 
             if (Gdx.input.isButtonJustPressed(com.badlogic.gdx.Input.Buttons.LEFT)) {
                 if (useHotbarSlotAtMouse()) {
                     return true;
                 }
             }
-
-            if (Gdx.input.isKeyJustPressed(com.badlogic.gdx.Input.Keys.NUM_1)) { usePotionFromHotbar(0); return true; }
-            if (Gdx.input.isKeyJustPressed(com.badlogic.gdx.Input.Keys.NUM_2)) { usePotionFromHotbar(1); return true; }
-            if (Gdx.input.isKeyJustPressed(com.badlogic.gdx.Input.Keys.NUM_3)) { usePotionFromHotbar(2); return true; }
-            if (Gdx.input.isKeyJustPressed(com.badlogic.gdx.Input.Keys.NUM_4)) { usePotionFromHotbar(3); return true; }
-            if (Gdx.input.isKeyJustPressed(com.badlogic.gdx.Input.Keys.NUM_5)) { usePotionFromHotbar(4); return true; }
-            if (Gdx.input.isKeyJustPressed(com.badlogic.gdx.Input.Keys.NUM_6)) { usePotionFromHotbar(5); return true; }
         }
 
         if (Gdx.input.isKeyJustPressed(Input.Keys.I) && (mode == GameMode.PLAYING || mode == GameMode.INVENTORY)) {
@@ -155,9 +163,30 @@ public class GameScreen implements Screen {
         return false;
     }
 
+    private static final int[] HOTBAR_SLOT_KEYS = {
+        Input.Keys.NUM_1, Input.Keys.NUM_2, Input.Keys.NUM_3,
+        Input.Keys.NUM_4, Input.Keys.NUM_5, Input.Keys.NUM_6
+    };
+
     private void usePotionFromHotbar(int hotbarSlot) {
         player.useItem(hotbarSlot);
         inventoryUI.refresh(player);
+    }
+
+    private boolean useHotbarWithKeyAndMouseCombo() {
+        boolean lmbJustPressed = Gdx.input.isButtonJustPressed(Input.Buttons.LEFT);
+        boolean lmbHeld = Gdx.input.isButtonPressed(Input.Buttons.LEFT);
+
+        for (int i = 0; i < HOTBAR_SLOT_KEYS.length; i++) {
+            boolean keyJustPressed = Gdx.input.isKeyJustPressed(HOTBAR_SLOT_KEYS[i]);
+            boolean keyHeld = Gdx.input.isKeyPressed(HOTBAR_SLOT_KEYS[i]);
+
+            if ((lmbJustPressed && keyHeld) || (keyJustPressed && lmbHeld)) {
+                usePotionFromHotbar(i);
+                return true;
+            }
+        }
+        return false;
     }
 
     private boolean useHotbarSlotAtMouse() {
@@ -197,6 +226,9 @@ public class GameScreen implements Screen {
     }
 
     private void handleMessageInput() {
+        if (dialogUI.handleKeyboardSelection()) {
+            return;
+        }
         if (Gdx.input.isKeyJustPressed(Input.Keys.E)) {
             hideMessage();
         }
@@ -209,6 +241,7 @@ public class GameScreen implements Screen {
         } else {
             playerController.update(player, delta, mapHandler, Collections.emptyList());
             orcManager.clear();
+            goldDropManager.clear();
         }
         // ==========================================
 
@@ -267,10 +300,16 @@ public class GameScreen implements Screen {
     public void changeMap(String mapPath, Float spawnX, Float spawnY) {
         mapHandler.dispose();
         mapHandler = new MapHandler(mapPath);
+        mapHandler.setQuestState(questState);
         if (spawnX != null && spawnY != null) {
             player.teleport(spawnX, spawnY);
         }
         hideMessage();
+        goldDropManager.clear();
+    }
+
+    public GoldDropManager getGoldDropManager() {
+        return goldDropManager;
     }
 
     private boolean isVillageMap() {
@@ -310,6 +349,7 @@ public class GameScreen implements Screen {
         inventoryUI.dispose();
         dialogUI.dispose();
         questTrackerUI.dispose();
+        interactionPromptUI.dispose();
         orcManager.dispose();
     }
 
