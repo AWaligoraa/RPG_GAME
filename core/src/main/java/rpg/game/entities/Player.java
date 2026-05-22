@@ -41,8 +41,8 @@ public class Player {
     private float y = 250;
     private float speed = 360;
     private int gold = 2000;
-    private int hp = 2000;
-    private int maxHp = 2000;
+    private int hp = 10;
+    private int maxHp = 200;
     private int exp = 0;
     private int level = 1;
     private int requiredExp = calculateRequiredExp(level);
@@ -177,6 +177,32 @@ public class Player {
         updateBounds();
     }
 
+    public float getX() {
+        return x;
+    }
+
+    public float getY() {
+        return y;
+    }
+
+    public void applySaveState(float savedX, float savedY, int savedGold, int savedHp, int savedMaxHp,
+                               int savedExp, int savedLevel) {
+        this.x = savedX;
+        this.y = savedY;
+        this.gold = savedGold;
+        this.hp = Math.min(savedHp, savedMaxHp);
+        this.maxHp = savedMaxHp;
+        this.exp = savedExp;
+        this.level = Math.max(1, savedLevel);
+        this.requiredExp = calculateRequiredExp(this.level);
+        this.currentState = State.IDLE;
+        updateBounds();
+    }
+
+    public void setGold(int amount) {
+        this.gold = Math.max(0, amount);
+    }
+
     // Gettery centrum zwracają teraz perfekcyjny środek logicznego kafelka 32x32
     public float getCenterX() { return x + LOGICAL_SIZE / 2f; }
     public float getCenterY() { return y + LOGICAL_SIZE / 2f; }
@@ -189,6 +215,10 @@ public class Player {
     public int getGold() { return gold; }
     public void addGold(int amount) { this.gold += amount; }
     public void removeGold(int amount) { this.gold -= amount; }
+
+    public boolean isDead() {
+        return hp <= 0;
+    }
 
     public int getHp() { return hp; }
     public int getMaxHp() { return maxHp; }

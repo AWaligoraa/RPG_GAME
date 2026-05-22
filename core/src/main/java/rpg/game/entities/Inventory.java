@@ -77,6 +77,27 @@ public class Inventory {
         equipment[equipSlot] = invItem;
     }
 
+    public void clearAll() {
+        for (int i = 0; i < items.length; i++) {
+            items[i] = null;
+        }
+        for (int i = 0; i < equipment.length; i++) {
+            equipment[i] = null;
+        }
+    }
+
+    public void setItem(int slot, Item item) {
+        if (slot >= 0 && slot < items.length) {
+            items[slot] = item;
+        }
+    }
+
+    public void setEquipment(int slot, Item item) {
+        if (slot >= 0 && slot < equipment.length) {
+            equipment[slot] = item;
+        }
+    }
+
     public void removeItemByName(String itemName) {
         for (int i = 0; i < items.length; i++) {
             if (items[i] != null && items[i].getName().equals(itemName)) {

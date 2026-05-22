@@ -4,5 +4,6 @@ public enum GameMode {
     PLAYING,
     MESSAGE,
     SHOP,
-    INVENTORY
+    INVENTORY,
+    GAME_OVER
 }
