@@ -753,11 +753,6 @@
   <object id="386" x="92" y="1459" width="12" height="9"/>
   <object id="387" x="58" y="1555" width="14" height="13"/>
   <object id="388" x="1509" y="69" width="20" height="25"/>
-  <object id="414" x="1343.05" y="80.6363" width="151.909" height="56.7273">
-   <properties>
-    <property name="enemyType" value="orc"/>
-   </properties>
-  </object>
   <object id="415" x="1212.05" y="46.6363" width="96.9091" height="66.7273">
    <properties>
     <property name="enemyType" value="orc"/>
