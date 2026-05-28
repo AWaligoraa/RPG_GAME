@@ -1,14 +1,19 @@
 package rpg.game.utils;
 
 public class GameConfig {
-    // sciezki do grafiki
-    public static final String PLAYER_TEXTURE = "graphics/characters/player.png";
-
-    // sciezki do map
+    // Sciezki do map.
     public static final String MAP_MAIN = "maps/mainLocation.tmx";
-    public static final String MAP_INTERIOR = "maps/interior.tmx";
 
-    // uzywane nazwy warstw
+    // Nazwy warstw w Tiled.
+    public static final String LAYER_BACKGROUND_PREFIX = "BG_";
+    public static final String LAYER_FOREGROUND_PREFIX = "FG_";
     public static final String LAYER_COLLISION = "Kolizje";
     public static final String LAYER_PORTAL = "Portal";
+    public static final String LAYER_SIGNS = "Znaki";
+    public static final String LAYER_PICKUP_ITEMS = "Przedmioty";
+    public static final String LAYER_ENEMY_SPAWNS = "Enemies";
+
+    // Nazwy obiektow i wlasciwosci w Tiled.
+    public static final String OBJECT_GATE = "Brama";
+    public static final String PROPERTY_ENEMY_TYPE = "enemyType";
 }

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.1" orientation="orthogonal" renderorder="right-down" width="50" height="50" tilewidth="32" tileheight="32" infinite="0" nextlayerid="15" nextobjectid="390">
+<map version="1.10" tiledversion="1.12.1" orientation="orthogonal" renderorder="right-down" width="50" height="50" tilewidth="32" tileheight="32" infinite="0" nextlayerid="16" nextobjectid="416">
  <tileset firstgid="1" source="../graphics/tilesets/Water.tsx"/>
  <tileset firstgid="3073" source="../graphics/tilesets/Grass.tsx"/>
  <tileset firstgid="3601" source="../graphics/tilesets/Paths.tsx"/>
@@ -753,6 +753,113 @@
   <object id="386" x="92" y="1459" width="12" height="9"/>
   <object id="387" x="58" y="1555" width="14" height="13"/>
   <object id="388" x="1509" y="69" width="20" height="25"/>
+  <object id="414" x="1343.05" y="80.6363" width="151.909" height="56.7273">
+   <properties>
+    <property name="enemyType" value="orc"/>
+   </properties>
+  </object>
+  <object id="415" x="1212.05" y="46.6363" width="96.9091" height="66.7273">
+   <properties>
+    <property name="enemyType" value="orc"/>
+   </properties>
+  </object>
+ </objectgroup>
+ <objectgroup id="15" name="Enemies">
+  <object id="394" x="130.712" y="576.97" width="319.242" height="125.394">
+   <properties>
+    <property name="enemyType" value="orc"/>
+   </properties>
+  </object>
+  <object id="396" x="354.045" y="358.303" width="91.2424" height="217.394">
+   <properties>
+    <property name="enemyType" value="orc"/>
+   </properties>
+  </object>
+  <object id="397" x="290.045" y="384.97" width="60.5758" height="92.0606">
+   <properties>
+    <property name="enemyType" value="orc"/>
+   </properties>
+  </object>
+  <object id="398" x="4.04545" y="489.636" width="88.9091" height="83.7273">
+   <properties>
+    <property name="enemyType" value="orc"/>
+   </properties>
+  </object>
+  <object id="399" x="139.045" y="267.636" width="74.9091" height="81.7273">
+   <properties>
+    <property name="enemyType" value="orc"/>
+   </properties>
+  </object>
+  <object id="400" x="106.045" y="349.636" width="61.9091" height="68.7273">
+   <properties>
+    <property name="enemyType" value="orc"/>
+   </properties>
+  </object>
+  <object id="401" x="351.045" y="296.636" width="60.9091" height="54.7273">
+   <properties>
+    <property name="enemyType" value="orc"/>
+   </properties>
+  </object>
+  <object id="402" x="240.045" y="203.636" width="73.9091" height="141.727">
+   <properties>
+    <property name="enemyType" value="orc"/>
+   </properties>
+  </object>
+  <object id="403" x="439.045" y="96.6363" width="84.9091" height="134.727">
+   <properties>
+    <property name="enemyType" value="orc"/>
+   </properties>
+  </object>
+  <object id="404" x="327.045" y="190.636" width="73.9091" height="32.7273">
+   <properties>
+    <property name="enemyType" value="orc"/>
+   </properties>
+  </object>
+  <object id="405" x="192.045" y="96.6363" width="52.9091" height="53.7273">
+   <properties>
+    <property name="enemyType" value="orc"/>
+   </properties>
+  </object>
+  <object id="406" x="265.045" y="103.636" width="50.9091" height="49.7273">
+   <properties>
+    <property name="enemyType" value="orc"/>
+   </properties>
+  </object>
+  <object id="407" x="4.04545" y="4.63635" width="231.909" height="81.7273">
+   <properties>
+    <property name="enemyType" value="orc"/>
+   </properties>
+  </object>
+  <object id="408" x="238.045" y="5.63635" width="152.909" height="52.7273">
+   <properties>
+    <property name="enemyType" value="orc"/>
+   </properties>
+  </object>
+  <object id="409" x="300.045" y="71.6363" width="148.909" height="71.7273">
+   <properties>
+    <property name="enemyType" value="orc"/>
+   </properties>
+  </object>
+  <object id="410" x="293.045" y="819.636" width="77.9091" height="96.7273">
+   <properties>
+    <property name="enemyType" value="orc"/>
+   </properties>
+  </object>
+  <object id="411" x="326.545" y="734.816" width="109.6" height="59.8208" rotation="1.41219">
+   <properties>
+    <property name="enemyType" value="orc"/>
+   </properties>
+  </object>
+  <object id="412" x="266.045" y="895.636" width="65.9091" height="63.7273">
+   <properties>
+    <property name="enemyType" value="orc"/>
+   </properties>
+  </object>
+  <object id="413" x="501.045" y="258.636" width="31.9091" height="80.7273">
+   <properties>
+    <property name="enemyType" value="orc"/>
+   </properties>
+  </object>
  </objectgroup>
  <objectgroup id="14" name="Przedmioty">
   <object id="389" name="klucz_brama" x="1412" y="38" width="25" height="23"/>

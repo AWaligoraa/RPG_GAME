@@ -1,0 +1,124 @@
+package rpg.game.quest;
+
+import com.badlogic.gdx.math.Rectangle;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import rpg.game.player.Player;
+import rpg.game.save.SavedQuestData;
+import rpg.game.screens.GameScreen;
+import rpg.game.world.MapHandler;
+
+// Trzyma questy aktywne w grze i daje prosty dostep dla UI, save i interakcji.
+// To jest centralny rejestr questow, ale logika questow zostaje w osobnych plikach.
+public class QuestState {
+    private final Map<Class<? extends Quest>, Quest> quests = new LinkedHashMap<>();
+
+    public QuestState() {
+        // Nowy quest dodajesz tutaj: register(new TwojQuest()).
+        register(new OldManQuest());
+        register(new GraveyardQuest());
+    }
+
+    // Dodaje quest do rejestru, zeby mozna go bylo pozniej pobrac po klasie.
+    private <T extends Quest> void register(T quest) {
+        quests.put(quest.getClass(), quest);
+    }
+
+    // Pobiera konkretny quest, np. getQuest(OldManQuest.class).
+    public <T extends Quest> T getQuest(Class<T> questClass) {
+        Quest quest = quests.get(questClass);
+        if (quest == null) {
+            throw new IllegalArgumentException("Quest nie jest zarejestrowany: " + questClass.getSimpleName());
+        }
+
+        return questClass.cast(quest);
+    }
+
+    // Buduje liste wpisow dla QuestTrackerUI: tytul questa + aktualny cel.
+    public List<QuestTrackerEntry> getTrackerEntries() {
+        List<QuestTrackerEntry> entries = new ArrayList<>();
+
+        for (Quest quest : quests.values()) {
+            String objective = quest.getCurrentObjective();
+            if (objective != null) {
+                entries.add(new QuestTrackerEntry(quest.getTitle(), objective));
+            }
+        }
+
+        return entries;
+    }
+
+    // Pyta questy, czy dany item powinien pokazac podpowiedz typu "Podnies [E]".
+    public String getPickupHint(String itemName) {
+        for (Quest quest : quests.values()) {
+            String hint = quest.getPickupHint(itemName);
+            if (hint != null) {
+                return hint;
+            }
+        }
+
+        return null;
+    }
+
+    // Przekazuje probe podniesienia itemu do questow, ktore moga na to reagowac.
+    public boolean handlePickup(Rectangle interactionArea, MapHandler mapHandler, Player player, GameScreen gameScreen) {
+        for (Quest quest : quests.values()) {
+            if (quest.handlePickup(interactionArea, mapHandler, player, gameScreen)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    // Tworzy dane zapisu dla wszystkich zarejestrowanych questow.
+    public SavedQuestData[] createSaveData() {
+        List<SavedQuestData> saveData = new ArrayList<>();
+
+        for (Quest quest : quests.values()) {
+            SavedQuestData savedQuest = new SavedQuestData();
+            savedQuest.id = quest.getId();
+            savedQuest.flags = quest.getSaveFlags();
+            saveData.add(savedQuest);
+        }
+
+        return saveData.toArray(new SavedQuestData[0]);
+    }
+
+    // Wczytuje zapisane flagi i przekazuje je do odpowiednich questow.
+    public void applySaveData(SavedQuestData[] savedQuests) {
+        if (savedQuests == null) {
+            return;
+        }
+
+        for (SavedQuestData savedQuest : savedQuests) {
+            Quest quest = getQuestById(savedQuest.id);
+            if (quest != null) {
+                quest.loadSaveFlags(savedQuest.flags);
+            }
+        }
+    }
+
+    // Szuka questa po id z zapisu, np. "old_man".
+    private Quest getQuestById(String questId) {
+        for (Quest quest : quests.values()) {
+            if (quest.getId().equals(questId)) {
+                return quest;
+            }
+        }
+
+        return null;
+    }
+
+    // Krotszy dostep dla logiki mapy: czy miecz dziadka zostal znaleziony.
+    public boolean isSwordFound() {
+        return getQuest(OldManQuest.class).isSwordFound();
+    }
+
+    // Krotszy dostep dla logiki portalu/bramy: czy las jest juz odblokowany.
+    public boolean isForestUnlocked() {
+        return getQuest(GraveyardQuest.class).isForestUnlocked();
+    }
+}

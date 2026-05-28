@@ -1,0 +1,61 @@
+package rpg.game.npc;
+
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.maps.MapLayer;
+import com.badlogic.gdx.maps.MapObject;
+import com.badlogic.gdx.maps.objects.RectangleMapObject;
+import com.badlogic.gdx.maps.tiled.TiledMap;
+import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.gdx.utils.Array;
+
+public class NpcManager {
+    private final Array<NPC> npcs = new Array<>();
+    private final NpcFactory npcFactory = new NpcFactory();
+    private Texture npcSheet;
+
+    public void load(TiledMap tiledMap) {
+        dispose();
+        npcSheet = new Texture("graphics/characters/Male3.png");
+        TextureRegion[][] sprites = TextureRegion.split(npcSheet, 32, 48);
+
+        MapLayer npcLayer = tiledMap.getLayers().get("NPC");
+        if (npcLayer == null) return;
+
+        for (MapObject obj : npcLayer.getObjects()) {
+            if (obj instanceof RectangleMapObject) {
+                Rectangle r = ((RectangleMapObject) obj).getRectangle();
+
+                String msg = obj.getProperties().get("wiadomosc", String.class);
+
+                String typ = obj.getProperties().get("npc_typ", String.class);
+                if (typ == null) {
+                    typ = obj.getProperties().get("npc_type", String.class);
+                }
+
+                if (typ == null) {
+                    typ = "nieznany";
+                }
+
+                npcs.add(npcFactory.create(typ, r.x, r.y, msg, sprites));
+            }
+        }
+    }
+
+    public void draw(SpriteBatch batch) {
+        for (NPC npc : npcs) npc.draw(batch);
+    }
+
+    public NPC getAt(Rectangle area) {
+        for (NPC npc : npcs) {
+            if (area.overlaps(npc.getBounds())) return npc;
+        }
+        return null;
+    }
+
+    public void dispose() {
+        if (npcSheet != null) npcSheet.dispose();
+        npcs.clear();
+    }
+}

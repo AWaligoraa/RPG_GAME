@@ -11,7 +11,7 @@ public class MyGDXGame extends Game {
     @Override
     public void create() {
         batch = new SpriteBatch();
-        // start od menu
+        // Gra startuje od menu glownego.
         this.setScreen(new MainMenuScreen(this));
     }
 

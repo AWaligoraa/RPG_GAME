@@ -6,8 +6,8 @@ import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.scenes.scene2d.Group;
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
-import rpg.game.entities.Item;
-import rpg.game.entities.Player;
+import rpg.game.items.Item;
+import rpg.game.player.Player;
 
 public class HotbarUI {
     private static final int HOTBAR_SLOTS = 6;

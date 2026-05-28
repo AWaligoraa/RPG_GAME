@@ -1,51 +1,50 @@
 package rpg.game.screens;
 
 import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.Texture;
-import com.badlogic.gdx.math.Vector3;
-import rpg.game.entities.Item;
-import rpg.game.entities.Orc;
-import rpg.game.ui.ShopUI;
+import rpg.game.enemies.Orc;
+import rpg.game.ui.shop.ShopUI;
 import rpg.game.utils.GameMode;
 import rpg.game.world.MapHandler;
 import rpg.game.MyGDXGame;
-import rpg.game.entities.Player;
+import rpg.game.player.Player;
 import rpg.game.utils.GameConfig;
 import rpg.game.ui.Hud;
-import rpg.game.ui.InventoryUI;
+import rpg.game.ui.inventory.InventoryUI;
 import rpg.game.world.PortalController;
-import rpg.game.controllers.PlayerController;
-import rpg.game.ui.DialogUI;
-import rpg.game.ui.DialogOption;
-import rpg.game.ui.GameOverUI;
-import rpg.game.ui.InteractionPromptUI;
-import rpg.game.ui.QuestTrackerUI;
-import rpg.game.controllers.InteractionController;
+import rpg.game.player.PlayerController;
+import rpg.game.ui.dialog.DialogUI;
+import rpg.game.ui.dialog.DialogOption;
+import rpg.game.ui.gameover.GameOverUI;
+import rpg.game.ui.interaction.InteractionPromptUI;
+import rpg.game.ui.notification.GameNotificationUI;
+import rpg.game.ui.quest.QuestTrackerUI;
+import rpg.game.interaction.InteractionController;
 import rpg.game.renderers.GameRenderer;
-import rpg.game.controllers.ShopController;
-import rpg.game.utils.QuestState;
+import rpg.game.shop.ShopController;
+import rpg.game.quest.QuestReward;
+import rpg.game.quest.QuestState;
 import rpg.game.save.GameSaveData;
 import rpg.game.save.SaveManager;
-import rpg.game.world.GoldDropManager;
-import rpg.game.world.OrcManager;
+import rpg.game.loot.GoldDropManager;
+import rpg.game.enemies.OrcManager;
 
 import java.util.Collections;
 import java.util.List;
 
 public class GameScreen implements Screen {
 
-    private PortalController portalController;
-    private PlayerController playerController;
     private DialogUI dialogUI;
     private InteractionController interactionController;
     private GameRenderer renderer;
-    private ShopController shopController;
     private QuestState questState;
     private QuestTrackerUI questTrackerUI;
     private InteractionPromptUI interactionPromptUI;
+    private GameNotificationUI notificationUI;
     private GameOverUI gameOverUI;
+    private GameInputController inputController;
+    private GameWorldController worldController;
 
     private Hud hud;
     private InventoryUI inventoryUI;
@@ -53,7 +52,6 @@ public class GameScreen implements Screen {
     private MapHandler mapHandler;
     private Player player;
     private Texture shopSheet;
-    private rpg.game.entities.NPC activeNPC = null;
     private Texture iconsTexture;
     private ShopUI shopUI;
     private GameMode mode = GameMode.PLAYING;
@@ -67,7 +65,7 @@ public class GameScreen implements Screen {
 
     public GameScreen(MyGDXGame game, GameSaveData saveData) {
         this.game = game;
-        portalController = new PortalController(this);
+        PortalController portalController = new PortalController(this);
 
         iconsTexture = new Texture("ui/#2 - Transparent Icons & Drop Shadow.png");
 
@@ -90,14 +88,18 @@ public class GameScreen implements Screen {
 
         hud = new Hud();
         inventoryUI = new InventoryUI();
-        playerController = new PlayerController();
+        PlayerController playerController = new PlayerController();
         dialogUI = new DialogUI();
         dialogUI.setCloseAction(this::hideMessage);
         interactionController = new InteractionController(this);
         renderer = new GameRenderer(game.batch);
-        shopController = new ShopController(shopUI, hud);
+        ShopController shopController = new ShopController(shopUI, hud);
+        inputController = new GameInputController(this, player, hud, inventoryUI, dialogUI, shopUI, shopController);
+        worldController = new GameWorldController(this, player, playerController, orcManager, goldDropManager,
+            interactionController, portalController);
         questTrackerUI = new QuestTrackerUI();
         interactionPromptUI = new InteractionPromptUI();
+        notificationUI = new GameNotificationUI();
         gameOverUI = new GameOverUI();
     }
 
@@ -111,19 +113,19 @@ public class GameScreen implements Screen {
 
     @Override
     public void render(float delta) {
-        if (handleGlobalInput()) {
+        if (inputController.handleGlobalInput()) {
             if (game.getScreen() != this) {
                 return;
             }
         } else {
             if (mode == GameMode.SHOP) {
-                handleShopInput();
+                inputController.handleShopInput();
             } else if (mode == GameMode.PLAYING) {
-                updateWorld(delta);
+                worldController.update(delta);
             } else if (mode == GameMode.MESSAGE) {
-                handleMessageInput();
+                inputController.handleMessageInput();
             } else if (mode == GameMode.GAME_OVER) {
-                // Wejscie obslugiwane przez GameOverUI (Stage)
+                // GameOverUI obsluguje wejscie przez wlasny Stage.
             }
         }
 
@@ -140,153 +142,12 @@ public class GameScreen implements Screen {
             : null;
 
         renderer.render(delta, mapHandler, player, hud, inventoryUI, shopUI, dialogUI, visibleOrcs,
-            questTrackerUI, questState, interactionPromptUI, interactionHint, goldDropManager);
+            questTrackerUI, questState, interactionPromptUI, notificationUI, interactionHint, goldDropManager);
 
         gameOverUI.render(delta);
     }
 
-    private boolean handleGlobalInput() {
-        if (mode == GameMode.GAME_OVER) {
-            return false;
-        }
-
-        if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE) || Gdx.input.isKeyJustPressed(Input.Keys.E)) {
-
-            if (mode == GameMode.MESSAGE && dialogUI.isVisible()) {
-                hideMessage();
-                return true;
-            }
-
-            if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
-                if (mode == GameMode.SHOP) {
-                    closeShop();
-                    return true;
-                } else if (mode == GameMode.INVENTORY) {
-                    toggleInventory();
-                    return true;
-                } else if (mode == GameMode.PLAYING) {
-                    saveGame();
-                    game.setScreen(new MainMenuScreen(game));
-                    dispose();
-                    return true;
-                }
-            }
-        }
-
-        if (mode == GameMode.PLAYING) {
-            if (useHotbarWithKeyAndMouseCombo()) {
-                return true;
-            }
-
-            if (Gdx.input.isButtonJustPressed(com.badlogic.gdx.Input.Buttons.LEFT)) {
-                if (useHotbarSlotAtMouse()) {
-                    return true;
-                }
-            }
-        }
-
-        if (Gdx.input.isKeyJustPressed(Input.Keys.I) && (mode == GameMode.PLAYING || mode == GameMode.INVENTORY)) {
-            toggleInventory();
-            return true;
-        }
-
-        return false;
-    }
-
-    private static final int[] HOTBAR_SLOT_KEYS = {
-        Input.Keys.NUM_1, Input.Keys.NUM_2, Input.Keys.NUM_3,
-        Input.Keys.NUM_4, Input.Keys.NUM_5, Input.Keys.NUM_6
-    };
-
-    private void usePotionFromHotbar(int hotbarSlot) {
-        player.useItem(hotbarSlot);
-        inventoryUI.refresh(player);
-    }
-
-    private boolean useHotbarWithKeyAndMouseCombo() {
-        boolean lmbJustPressed = Gdx.input.isButtonJustPressed(Input.Buttons.LEFT);
-        boolean lmbHeld = Gdx.input.isButtonPressed(Input.Buttons.LEFT);
-
-        for (int i = 0; i < HOTBAR_SLOT_KEYS.length; i++) {
-            boolean keyJustPressed = Gdx.input.isKeyJustPressed(HOTBAR_SLOT_KEYS[i]);
-            boolean keyHeld = Gdx.input.isKeyPressed(HOTBAR_SLOT_KEYS[i]);
-
-            if ((lmbJustPressed && keyHeld) || (keyJustPressed && lmbHeld)) {
-                usePotionFromHotbar(i);
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private boolean useHotbarSlotAtMouse() {
-        Vector3 mousePos = new Vector3(Gdx.input.getX(), Gdx.input.getY(), 0);
-        hud.getViewport().unproject(mousePos);
-
-        for (int i = 0; i < hud.getSlotHitboxes().length; i++) {
-            if (hud.getSlotHitboxes()[i].contains(mousePos.x, mousePos.y)) {
-                usePotionFromHotbar(i);
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    private void handleShopInput() {
-        Vector3 mousePos = new Vector3(Gdx.input.getX(), Gdx.input.getY(), 0);
-        hud.getViewport().unproject(mousePos);
-
-        if (Gdx.input.isButtonJustPressed(com.badlogic.gdx.Input.Buttons.LEFT)) {
-
-            if (shopUI.getCloseHitbox().contains(mousePos.x, mousePos.y)) {
-                closeShop();
-                return;
-            }
-            shopController.handleBuyAction(mousePos, player);
-        }
-
-        if (Gdx.input.isButtonJustPressed(com.badlogic.gdx.Input.Buttons.RIGHT)) {
-            shopController.handleSellAction(mousePos, player);
-        }
-
-        if (Gdx.input.isKeyJustPressed(com.badlogic.gdx.Input.Keys.E)) {
-            closeShop();
-        }
-    }
-
-    private void handleMessageInput() {
-        if (dialogUI.handleKeyboardSelection()) {
-            return;
-        }
-        if (Gdx.input.isKeyJustPressed(Input.Keys.E)) {
-            hideMessage();
-        }
-    }
-
-    private void updateWorld(float delta) {
-        if (isVillageMap()) {
-            playerController.update(player, delta, mapHandler, orcManager.getOrcs());
-            orcManager.update(delta, player, mapHandler);
-        } else {
-            playerController.update(player, delta, mapHandler, Collections.emptyList());
-            orcManager.clear();
-            goldDropManager.clear();
-        }
-        // ==========================================
-
-        if (Gdx.input.isKeyJustPressed(Input.Keys.E)) {
-            interactionController.handleInteraction(player, mapHandler);
-        }
-
-        portalController.checkPortals(player, mapHandler);
-
-        if (player.isDead()) {
-            showGameOver();
-        }
-    }
-
-    private void showGameOver() {
+    void showGameOver() {
         if (mode == GameMode.GAME_OVER) {
             return;
         }
@@ -310,13 +171,13 @@ public class GameScreen implements Screen {
     }
 
     public void openShop() {
-        // Przed otwarciem sklepu upewniamy się, że plecak jest zamknięty
+        // Sklep i plecak nie powinny byc otwarte jednoczesnie.
         if (inventoryUI.isVisible()) {
             inventoryUI.toggleVisibility();
         }
         shopUI.setOpen(true);
         mode = GameMode.SHOP;
-        Gdx.input.setInputProcessor(null); // Sklep używa bezpośrednio Gdx.input
+        Gdx.input.setInputProcessor(null);
     }
 
     public void closeShop() {
@@ -324,15 +185,13 @@ public class GameScreen implements Screen {
         hideMessage();
     }
 
-    private void toggleInventory() {
-        // Jeśli sklep jest otwarty, blokujemy otwarcie plecaka
+    void toggleInventory() {
         if (mode == GameMode.SHOP) return;
 
         inventoryUI.toggleVisibility();
         if (inventoryUI.isVisible()) {
             mode = GameMode.INVENTORY;
             inventoryUI.refresh(player);
-            // KLUCZOWE: Ustawiamy procesor, aby ClickListener w plecaku działał
             Gdx.input.setInputProcessor(inventoryUI.getStage());
         } else {
             mode = GameMode.PLAYING;
@@ -340,17 +199,34 @@ public class GameScreen implements Screen {
         }
     }
 
+    void returnToMainMenu() {
+        saveGame();
+        game.setScreen(new MainMenuScreen(game));
+        dispose();
+    }
+
     public void showConversation(String text, DialogOption... options) {
         dialogUI.show(text, options);
         mode = GameMode.MESSAGE;
-        // KLUCZOWE: Stage musi stać się procesorem wejścia, by przyciski działały!
         Gdx.input.setInputProcessor(dialogUI.getStage());
+    }
+
+    public void showNotification(String text) {
+        notificationUI.show(text);
+    }
+
+    public void claimQuestReward(QuestReward reward) {
+        reward.applyTo(player);
+        showNotification(reward.getNotificationText());
+    }
+
+    public void removePlayerItemByName(String itemName) {
+        player.getInventory().removeItemByName(itemName);
     }
 
     public void hideMessage() {
         dialogUI.hide();
         mode = GameMode.PLAYING;
-        // Oddajemy sterowanie do gry (null oznacza brak procesora UI, czyli wracają klawisze)
         Gdx.input.setInputProcessor(null);
     }
 
@@ -369,16 +245,23 @@ public class GameScreen implements Screen {
         return goldDropManager;
     }
 
-    private boolean isVillageMap() {
+    boolean isVillageMap() {
         String currentMapPath = mapHandler.getCurrentMapPath();
         return currentMapPath != null && currentMapPath.contains("villageLocation.tmx");
     }
 
+    MapHandler getMapHandler() {
+        return mapHandler;
+    }
+
     public Texture getIconsTexture() { return iconsTexture; }
-    public DialogUI getDialogUI() { return dialogUI; }
-    public void setMode(GameMode mode) { this.mode = mode; }
+
     public QuestState getQuestState() {
         return questState;
+    }
+
+    GameMode getMode() {
+        return mode;
     }
 
     @Override
@@ -386,7 +269,6 @@ public class GameScreen implements Screen {
 
         mapHandler.resize(width, height);
 
-        // Kluczowe: Dostosowanie HUD-a
         if (hud != null) {
             hud.resize(width, height);
         }
@@ -408,11 +290,12 @@ public class GameScreen implements Screen {
         dialogUI.dispose();
         questTrackerUI.dispose();
         interactionPromptUI.dispose();
+        notificationUI.dispose();
         gameOverUI.dispose();
         orcManager.dispose();
     }
 
-    // Pozostałe metody wymagane przez interfejs Screen
+    // Puste metody wymagane przez interfejs Screen.
     @Override public void show() {}
     @Override public void pause() {}
     @Override public void resume() {}

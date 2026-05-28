@@ -10,7 +10,11 @@ import com.badlogic.gdx.maps.tiled.TmxMapLoader;
 import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Array;
-import rpg.game.utils.QuestState;
+import java.util.List;
+import rpg.game.npc.NPC;
+import rpg.game.npc.NpcManager;
+import rpg.game.quest.QuestState;
+import rpg.game.utils.GameConfig;
 
 public class MapHandler {
     private TiledMap tiledMap;
@@ -24,7 +28,7 @@ public class MapHandler {
 
     private QuestState questState;
 
-    // Pod-moduły
+    // Moduly odpowiedzialne za obiekty mapy.
     private final CollisionMap collisionMap = new CollisionMap();
     private final NpcManager npcManager = new NpcManager();
     private final MapObjectRepository repository = new MapObjectRepository();
@@ -43,7 +47,7 @@ public class MapHandler {
         camera.setToOrtho(false, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
         camera.zoom = 0.65f;
 
-        // Inicjalizacja warstw i modułów
+        // Warstwy renderowania i dane mapy.
         setupLayers();
         collisionMap.load(tiledMap);
         npcManager.load(tiledMap);
@@ -53,7 +57,11 @@ public class MapHandler {
         Array<Integer> bg = new Array<>(), fg = new Array<>();
         for (int i = 0; i < tiledMap.getLayers().getCount(); i++) {
             String name = tiledMap.getLayers().get(i).getName();
-            if (name.startsWith("FG_")) fg.add(i); else if (name.startsWith("BG_")) bg.add(i);
+            if (name.startsWith(GameConfig.LAYER_FOREGROUND_PREFIX)) {
+                fg.add(i);
+            } else if (name.startsWith(GameConfig.LAYER_BACKGROUND_PREFIX)) {
+                bg.add(i);
+            }
         }
         bgLayers = toIntArray(bg); fgLayers = toIntArray(fg);
     }
@@ -69,10 +77,10 @@ public class MapHandler {
             return true;
         }
 
-        com.badlogic.gdx.maps.MapLayer portalLayer = tiledMap.getLayers().get("Portal");
+        com.badlogic.gdx.maps.MapLayer portalLayer = tiledMap.getLayers().get(GameConfig.LAYER_PORTAL);
         if (portalLayer != null) {
             for (MapObject object : portalLayer.getObjects()) {
-                if ("Brama".equals(object.getName()) && object instanceof RectangleMapObject) {
+                if (GameConfig.OBJECT_GATE.equals(object.getName()) && object instanceof RectangleMapObject) {
                     Rectangle bramaRect = ((RectangleMapObject) object).getRectangle();
 
                     if (bounds.overlaps(bramaRect) && !isGateOpen()) {
@@ -92,13 +100,14 @@ public class MapHandler {
         return questState != null && questState.isForestUnlocked();
     }
 
-    // Delegacja zadań
+    // Dostep do obiektow mapy.
     public void drawNPCs(SpriteBatch batch) { npcManager.draw(batch); }
-    public rpg.game.entities.NPC getNPCAt(Rectangle area) { return npcManager.getAt(area); }
+    public NPC getNPCAt(Rectangle area) { return npcManager.getAt(area); }
     public MapObject getPortalAt(Rectangle bounds) { return repository.getPortal(tiledMap, bounds); }
     public String getSignText(Rectangle area) { return repository.getSignText(tiledMap, area); }
     public String getPickupItemNameInArea(Rectangle area) { return repository.getPickupItemNameInArea(tiledMap, area); }
     public boolean pickUpItem(Rectangle area, String name) { return repository.pickUpItem(tiledMap, area, name); }
+    public List<Rectangle> getEnemySpawnAreas(String enemyType) { return repository.getEnemySpawnAreas(tiledMap, enemyType); }
 
     public void renderBackground() { mapRenderer.render(bgLayers); }
     public void renderForeground() { mapRenderer.render(fgLayers); }

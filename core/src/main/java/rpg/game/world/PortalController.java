@@ -3,9 +3,9 @@ package rpg.game.world;
 import com.badlogic.gdx.maps.MapObject;
 import com.badlogic.gdx.maps.objects.RectangleMapObject;
 import com.badlogic.gdx.math.Rectangle;
-import rpg.game.entities.Player;
+import rpg.game.player.Player;
 import rpg.game.screens.GameScreen;
-import rpg.game.ui.DialogOption;
+import rpg.game.ui.dialog.DialogOption;
 
 public class PortalController {
     private static final float BLOCKED_PORTAL_PUSHBACK = 42f;
@@ -24,7 +24,7 @@ public class PortalController {
 
         String nextMap = portal.getProperties().get("cel", String.class);
 
-        // Logika questa (chwilowo korzysta z metody w GameScreen)
+        // Blokada przejscia do wioski dopoki gracz nie ma broni.
         if ("maps/villageLocation.tmx".equals(nextMap) && !gameScreen.getQuestState().isSwordFound()) {
             pushPlayerAwayFromPortal(player, portal, mapHandler);
             gameScreen.showConversation(
@@ -38,7 +38,6 @@ public class PortalController {
             Float sx = portal.getProperties().get("spawnX", Float.class);
             Float sy = portal.getProperties().get("spawnY", Float.class);
 
-            // Zlecamy GameScreenowi zmianę mapy
             gameScreen.changeMap(nextMap, sx, sy);
         }
     }

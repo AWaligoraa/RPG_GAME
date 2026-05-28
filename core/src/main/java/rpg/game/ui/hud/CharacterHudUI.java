@@ -9,7 +9,7 @@ import com.badlogic.gdx.scenes.scene2d.Group;
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
-import rpg.game.entities.Player;
+import rpg.game.player.Player;
 import rpg.game.ui.FontFactory;
 
 public class CharacterHudUI {
