@@ -7,6 +7,7 @@ import com.badlogic.gdx.maps.tiled.TiledMap;
 import com.badlogic.gdx.math.Rectangle;
 import java.util.ArrayList;
 import java.util.List;
+import rpg.game.enemies.EnemySpawnArea;
 import rpg.game.utils.GameConfig;
 
 public class MapObjectRepository {
@@ -65,21 +66,36 @@ public class MapObjectRepository {
 
     public List<Rectangle> getEnemySpawnAreas(TiledMap map, String enemyType) {
         List<Rectangle> areas = new ArrayList<>();
+        for (EnemySpawnArea spawnArea : getEnemySpawnAreas(map)) {
+            if (enemyType == null || enemyType.equalsIgnoreCase(spawnArea.enemyType())) {
+                areas.add(new Rectangle(spawnArea.bounds()));
+            }
+        }
+        return areas;
+    }
+
+    public List<EnemySpawnArea> getEnemySpawnAreas(TiledMap map) {
+        List<EnemySpawnArea> areas = new ArrayList<>();
         MapLayer layer = map.getLayers().get(GameConfig.LAYER_ENEMY_SPAWNS);
         if (layer == null) {
             return areas;
         }
 
         for (MapObject obj : layer.getObjects()) {
-            String type = obj.getProperties().get(GameConfig.PROPERTY_ENEMY_TYPE, String.class);
-            if (type == null || !type.equalsIgnoreCase(enemyType)) {
+            if (!(obj instanceof RectangleMapObject)) {
                 continue;
             }
 
-            if (obj instanceof RectangleMapObject) {
-                Rectangle rect = ((RectangleMapObject) obj).getRectangle();
-                areas.add(new Rectangle(rect.x, rect.y, rect.width, rect.height));
+            String type = obj.getProperties().get(GameConfig.PROPERTY_ENEMY_TYPE, String.class);
+            if (type == null || type.isBlank()) {
+                type = GameConfig.ENEMY_TYPE_ORC;
             }
+
+            Rectangle rect = ((RectangleMapObject) obj).getRectangle();
+            areas.add(new EnemySpawnArea(
+                new Rectangle(rect.x, rect.y, rect.width, rect.height),
+                type
+            ));
         }
 
         return areas;

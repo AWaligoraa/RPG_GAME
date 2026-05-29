@@ -37,7 +37,22 @@ public class Orc extends Enemy {
     private float stateTime = 0f;
 
     public Orc(float startX, float startY, Texture idleTex, Texture walkTex, Texture attackTex, Texture deathTex) {
-        super(startX, startY, 50, 25, 12, 60f, HITBOX_W, HITBOX_H);
+        this(startX, startY, idleTex, walkTex, attackTex, deathTex, 50, 60, 12, 60f);
+    }
+
+    public Orc(
+        float startX,
+        float startY,
+        Texture idleTex,
+        Texture walkTex,
+        Texture attackTex,
+        Texture deathTex,
+        int hp,
+        int expReward,
+        int attackDamage,
+        float speed
+    ) {
+        super(startX, startY, hp, expReward, attackDamage, speed, HITBOX_W, HITBOX_H);
 
         loadAnimations(idleTex, idleAnimations, FRAME_SIZE, 0.15f);
         loadAnimations(walkTex, walkAnimations, FRAME_SIZE, 0.1f);

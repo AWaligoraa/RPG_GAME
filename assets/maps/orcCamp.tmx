@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<map version="1.10" tiledversion="1.12.1" orientation="orthogonal" renderorder="right-down" width="22" height="16" tilewidth="32" tileheight="32" infinite="0" nextlayerid="6" nextobjectid="29">
+ <tileset firstgid="1" source="../graphics/tilesets/Grass.tsx"/>
+ <tileset firstgid="529" source="../graphics/tilesets/Decorations.tsx"/>
+ <layer id="1" name="BG_Trawa" width="22" height="16">
+  <data encoding="csv">
+63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,
+63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,
+63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,
+63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,
+63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,
+63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,
+63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,
+63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,
+63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,
+63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,
+63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,
+63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,
+63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,
+63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,
+63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,
+63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63,63
+</data>
+ </layer>
+ <objectgroup id="2" name="Kolizje">
+  <object id="20" x="-2" y="-1" width="5" height="517"/>
+  <object id="21" x="-2" y="505" width="709" height="8"/>
+  <object id="22" x="699" y="-2" width="4" height="512"/>
+  <object id="23" x="-1" y="-5" width="700" height="8"/>
+ </objectgroup>
+ <objectgroup id="3" name="Portal">
+  <object id="25" name="do_lasu" x="423" y="419" width="87" height="39">
+   <properties>
+    <property name="cel" value="maps/villageLocation.tmx"/>
+    <property name="spawnX" type="float" value="884"/>
+    <property name="spawnY" type="float" value="242"/>
+   </properties>
+  </object>
+  <object id="28" x="329" y="551"/>
+ </objectgroup>
+ <objectgroup id="4" name="Enemies">
+  <object id="11" x="160" y="192" width="48" height="48">
+   <properties>
+    <property name="enemyType" value="orc_brute"/>
+   </properties>
+  </object>
+  <object id="12" x="480" y="224" width="48" height="48">
+   <properties>
+    <property name="enemyType" value="orc_brute"/>
+   </properties>
+  </object>
+  <object id="13" x="320" y="128" width="64" height="48">
+   <properties>
+    <property name="enemyType" value="orc_brute"/>
+   </properties>
+  </object>
+ </objectgroup>
+ <objectgroup id="5" name="Znaki">
+  <object id="16" x="300" y="400" width="32" height="32">
+   <properties>
+    <property name="tekst" value="Oboz Wodzow Orkow — tylko dla najsilniejszych."/>
+   </properties>
+  </object>
+ </objectgroup>
+</map>

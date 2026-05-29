@@ -3,14 +3,18 @@ package rpg.game.world;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.maps.MapLayer;
 import com.badlogic.gdx.maps.MapObject;
+import com.badlogic.gdx.maps.MapProperties;
 import com.badlogic.gdx.maps.objects.RectangleMapObject;
 import com.badlogic.gdx.maps.tiled.TiledMap;
 import com.badlogic.gdx.maps.tiled.TmxMapLoader;
 import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Array;
+import java.util.Iterator;
 import java.util.List;
+import rpg.game.enemies.EnemySpawnArea;
 import rpg.game.npc.NPC;
 import rpg.game.npc.NpcManager;
 import rpg.game.quest.QuestState;
@@ -51,6 +55,10 @@ public class MapHandler {
         setupLayers();
         collisionMap.load(tiledMap);
         npcManager.load(tiledMap);
+
+        if (GameConfig.isOrcCampMap(mapPath)) {
+            prepareCampExitPortalsForRaid();
+        }
     }
 
     private void setupLayers() {
@@ -94,20 +102,101 @@ public class MapHandler {
     }
     public void setQuestState(QuestState questState) {
         this.questState = questState;
+
+        if (GameConfig.isOrcCampMap(currentMapPath) && isOrcCampCleared()) {
+            activateCampExitPortals();
+        }
     }
 
     private boolean isGateOpen() {
         return questState != null && questState.isForestUnlocked();
     }
 
+    public boolean isOrcCampCleared() {
+        return questState != null && questState.isOrcCampCleared();
+    }
+
     // Dostep do obiektow mapy.
     public void drawNPCs(SpriteBatch batch) { npcManager.draw(batch); }
     public NPC getNPCAt(Rectangle area) { return npcManager.getAt(area); }
-    public MapObject getPortalAt(Rectangle bounds) { return repository.getPortal(tiledMap, bounds); }
+    public MapObject getPortalAt(Rectangle bounds) {
+        MapObject portal = repository.getPortal(tiledMap, bounds);
+        if (portal == null || isPortalHidden(portal)) {
+            return null;
+        }
+        return portal;
+    }
+
+    /** Odslania portal wyjscia ustawiony w Tiled (warstwa Portal, np. nazwa do_lasu). */
+    public void activateCampExitPortals() {
+        if (!GameConfig.isOrcCampMap(currentMapPath)) {
+            return;
+        }
+
+        MapLayer portalLayer = tiledMap.getLayers().get(GameConfig.LAYER_PORTAL);
+        if (portalLayer == null) {
+            return;
+        }
+
+        removeLegacyDynamicCampExitPortals(portalLayer);
+
+        for (MapObject object : portalLayer.getObjects()) {
+            if (isCampExitPortalObject(object)) {
+                object.getProperties().remove(GameConfig.PROPERTY_PORTAL_HIDDEN);
+            }
+        }
+    }
+
+    private void prepareCampExitPortalsForRaid() {
+        MapLayer portalLayer = tiledMap.getLayers().get(GameConfig.LAYER_PORTAL);
+        if (portalLayer == null) {
+            return;
+        }
+
+        removeLegacyDynamicCampExitPortals(portalLayer);
+
+        for (MapObject object : portalLayer.getObjects()) {
+            if (isCampExitPortalObject(object)) {
+                object.getProperties().put(GameConfig.PROPERTY_PORTAL_HIDDEN, true);
+            }
+        }
+    }
+
+    private boolean isCampExitPortalObject(MapObject object) {
+        if (GameConfig.PORTAL_CAMP_EXIT.equals(object.getName())) {
+            return true;
+        }
+
+        String cel = object.getProperties().get("cel", String.class);
+        return cel != null && cel.contains("villageLocation");
+    }
+
+    /** Stare portale tworzone w kodzie — usuwamy, zeby nie zaslanialy Tiled. */
+    private void removeLegacyDynamicCampExitPortals(MapLayer portalLayer) {
+        Iterator<MapObject> iterator = portalLayer.getObjects().iterator();
+        while (iterator.hasNext()) {
+            MapObject object = iterator.next();
+            Boolean dynamic = object.getProperties().get("dynamic", Boolean.class);
+            if (Boolean.TRUE.equals(dynamic) || "camp_exit".equals(object.getName())) {
+                iterator.remove();
+            }
+        }
+    }
+
+    private boolean isPortalHidden(MapObject portal) {
+        Boolean hidden = portal.getProperties().get(GameConfig.PROPERTY_PORTAL_HIDDEN, Boolean.class);
+        return Boolean.TRUE.equals(hidden);
+    }
     public String getSignText(Rectangle area) { return repository.getSignText(tiledMap, area); }
     public String getPickupItemNameInArea(Rectangle area) { return repository.getPickupItemNameInArea(tiledMap, area); }
     public boolean pickUpItem(Rectangle area, String name) { return repository.pickUpItem(tiledMap, area, name); }
     public List<Rectangle> getEnemySpawnAreas(String enemyType) { return repository.getEnemySpawnAreas(tiledMap, enemyType); }
+
+    public List<EnemySpawnArea> getEnemySpawnAreas() { return repository.getEnemySpawnAreas(tiledMap); }
+
+    public String getCurrentMapPath() {
+        return currentMapPath;
+    }
 
     public void renderBackground() { mapRenderer.render(bgLayers); }
     public void renderForeground() { mapRenderer.render(fgLayers); }
@@ -129,7 +218,4 @@ public class MapHandler {
     public OrthographicCamera getCamera() { return camera; }
     public float getMapWidth() { return mapWidth; }
     public float getMapHeight() { return mapHeight; }
-    public String getCurrentMapPath() { return currentMapPath; }
-
-
 }

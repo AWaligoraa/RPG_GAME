@@ -1,19 +1,18 @@
 package rpg.game.enemies;
 
-import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Rectangle;
-import rpg.game.player.Player;
 import rpg.game.loot.GoldDropManager;
+import rpg.game.player.Player;
+import rpg.game.utils.GameConfig;
 import rpg.game.world.MapHandler;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class OrcManager {
-    private static final float SPAWN_INTERVAL = 8f;
-    private static final int MAX_ORCS = 12;
-    private static final String ORC_SPAWN_TYPE = "orc";
+    private static final float FOREST_SPAWN_INTERVAL = 4f;
+    private static final int FOREST_MAX_ORCS = 7;
     private static final float SPAWN_AREA_RADIUS = 500f;
     private static final float MIN_PLAYER_DISTANCE = 100f;
     private static final float ORC_SPAWN_SIZE = 32f;
@@ -21,25 +20,38 @@ public class OrcManager {
 
     private final List<Orc> orcs = new ArrayList<>();
     private final GoldDropManager goldDropManager;
-    private final Texture idleTexture;
-    private final Texture walkTexture;
-    private final Texture attackTexture;
-    private final Texture deathTexture;
+
+    private final OrcTextures orc1Textures;
+    private final OrcTextures orc2Textures;
 
     private float spawnTimer = 0f;
+    private String activeMapPath;
+    private boolean campExitUnlocked;
+    private boolean campClearedEventPending;
+    private boolean campRaidInProgress;
+    private int campInitialOrcCount;
 
     public OrcManager(GoldDropManager goldDropManager) {
         this.goldDropManager = goldDropManager;
-        idleTexture = new Texture("graphics/characters/orc1_idle_full.png");
-        walkTexture = new Texture("graphics/characters/orc1_walk_full.png");
-        attackTexture = new Texture("graphics/characters/orc1_attack_full.png");
-        deathTexture = new Texture("graphics/characters/orc1_death_full.png");
+        orc1Textures = OrcTextures.loadOrc1();
+        orc2Textures = OrcTextures.loadOrc2();
     }
 
     public void update(float delta, Player player, MapHandler mapHandler) {
+        String mapPath = mapHandler.getCurrentMapPath();
+        SpawnProfile profile = getSpawnProfile(mapPath);
+        if (profile == null) {
+            return;
+        }
+
+        if (!mapPath.equals(activeMapPath)) {
+            handleMapTransition(activeMapPath, mapPath, mapHandler, player, profile);
+            activeMapPath = mapPath;
+        }
+
         spawnTimer += delta;
 
-        if (spawnTimer >= SPAWN_INTERVAL && orcs.size() < MAX_ORCS) {
+        if (profile.periodicSpawn && spawnTimer >= profile.spawnInterval && orcs.size() < profile.maxOrcs) {
             spawnOrcNearPlayer(player, mapHandler);
         }
 
@@ -49,11 +61,28 @@ public class OrcManager {
 
         orcs.removeIf(orc -> {
             if (orc.currentState == Orc.State.DEAD) {
-                goldDropManager.spawn(orc.getDropCenterX(), orc.getDropCenterY(), GoldDropManager.ORC_GOLD_AMOUNT);
+                int gold = orc instanceof OrcBrute
+                    ? GoldDropManager.ORC_BRUTE_GOLD_AMOUNT
+                    : GoldDropManager.ORC_GOLD_AMOUNT;
+                goldDropManager.spawn(orc.getDropCenterX(), orc.getDropCenterY(), gold);
                 return true;
             }
             return false;
         });
+
+        tryUnlockCampExit(mapPath);
+    }
+
+    public boolean isCampExitUnlocked() {
+        return campExitUnlocked;
+    }
+
+    public boolean consumeCampClearedEvent() {
+        if (!campClearedEventPending) {
+            return false;
+        }
+        campClearedEventPending = false;
+        return true;
     }
 
     public List<Orc> getOrcs() {
@@ -61,35 +90,115 @@ public class OrcManager {
     }
 
     public void clear() {
-        if (!orcs.isEmpty()) {
-            orcs.clear();
-        }
-
-        spawnTimer = SPAWN_INTERVAL;
+        orcs.clear();
+        spawnTimer = 0f;
+        activeMapPath = null;
+        resetCampRaidState();
     }
 
     public void dispose() {
-        idleTexture.dispose();
-        walkTexture.dispose();
-        attackTexture.dispose();
-        deathTexture.dispose();
+        orc1Textures.dispose();
+        if (!orc1Textures.sharesTexturesWith(orc2Textures)) {
+            orc2Textures.dispose();
+        }
+    }
+
+    private void handleMapTransition(String previousMapPath, String newMapPath, MapHandler mapHandler, Player player, SpawnProfile profile) {
+        if (GameConfig.isOrcCampMap(previousMapPath) && !GameConfig.isOrcCampMap(newMapPath)) {
+            resetCampRaidState();
+        }
+
+        onMapEntered(newMapPath, mapHandler, player, profile);
+    }
+
+    private void onMapEntered(String mapPath, MapHandler mapHandler, Player player, SpawnProfile profile) {
+        orcs.clear();
+        spawnTimer = 0f;
+        campExitUnlocked = false;
+        campClearedEventPending = false;
+
+        if (GameConfig.isOrcCampMap(mapPath)) {
+            if (mapHandler.isOrcCampCleared()) {
+                enterClearedCampState();
+            } else {
+                startCampRaidIfNeeded(mapHandler, player);
+            }
+            return;
+        }
+
+        resetCampRaidState();
+    }
+
+    public void enterClearedCampState() {
+        orcs.clear();
+        campRaidInProgress = false;
+        campInitialOrcCount = 0;
+        campExitUnlocked = true;
+        campClearedEventPending = false;
+    }
+
+    private void startCampRaidIfNeeded(MapHandler mapHandler, Player player) {
+        if (campRaidInProgress) {
+            return;
+        }
+
+        campRaidInProgress = true;
+        populateAllSpawnAreas(mapHandler, player);
+        campInitialOrcCount = orcs.size();
+    }
+
+    private void resetCampRaidState() {
+        campRaidInProgress = false;
+        campInitialOrcCount = 0;
+        campExitUnlocked = false;
+        campClearedEventPending = false;
+    }
+
+    private void tryUnlockCampExit(String mapPath) {
+        if (!GameConfig.isOrcCampMap(mapPath) || campExitUnlocked || !campRaidInProgress) {
+            return;
+        }
+
+        if (campInitialOrcCount <= 0 || !orcs.isEmpty()) {
+            return;
+        }
+
+        campExitUnlocked = true;
+        campClearedEventPending = true;
+    }
+
+    private SpawnProfile getSpawnProfile(String mapPath) {
+        if (mapPath == null) {
+            return null;
+        }
+
+        if (GameConfig.isForestOrcMap(mapPath)) {
+            return new SpawnProfile(FOREST_MAX_ORCS, FOREST_SPAWN_INTERVAL, true, false);
+        }
+
+        if (GameConfig.isOrcCampMap(mapPath)) {
+            return new SpawnProfile(0, 0f, false, true);
+        }
+
+        return null;
+    }
+
+    private void populateAllSpawnAreas(MapHandler mapHandler, Player player) {
+        for (EnemySpawnArea spawnArea : mapHandler.getEnemySpawnAreas()) {
+            trySpawnInArea(spawnArea, mapHandler, player, false);
+        }
     }
 
     private void spawnOrcNearPlayer(Player player, MapHandler mapHandler) {
-        List<Rectangle> nearbyAreas = getNearbySpawnAreas(player, mapHandler);
+        List<EnemySpawnArea> nearbyAreas = getNearbySpawnAreas(player, mapHandler);
         if (nearbyAreas.isEmpty()) {
             spawnTimer = 0f;
             return;
         }
 
         for (int i = 0; i < MAX_SPAWN_ATTEMPTS; i++) {
-            Rectangle area = nearbyAreas.get(MathUtils.random(nearbyAreas.size() - 1));
-            float randomX = randomInside(area.x, area.width);
-            float randomY = randomInside(area.y, area.height);
-            Rectangle testBounds = new Rectangle(randomX, randomY, ORC_SPAWN_SIZE, ORC_SPAWN_SIZE);
-
-            if (isFarEnoughFromPlayer(player, testBounds) && !mapHandler.isColliding(testBounds)) {
-                orcs.add(new Orc(randomX, randomY, idleTexture, walkTexture, attackTexture, deathTexture));
+            EnemySpawnArea spawnArea = nearbyAreas.get(MathUtils.random(nearbyAreas.size() - 1));
+            if (trySpawnInArea(spawnArea, mapHandler, player, true)) {
                 spawnTimer = 0f;
                 return;
             }
@@ -98,12 +207,49 @@ public class OrcManager {
         spawnTimer = 0f;
     }
 
-    private List<Rectangle> getNearbySpawnAreas(Player player, MapHandler mapHandler) {
-        List<Rectangle> nearbyAreas = new ArrayList<>();
-        List<Rectangle> allAreas = mapHandler.getEnemySpawnAreas(ORC_SPAWN_TYPE);
+    private boolean trySpawnInArea(EnemySpawnArea spawnArea, MapHandler mapHandler, Player player, boolean keepAwayFromPlayer) {
+        Rectangle area = spawnArea.bounds();
 
-        for (Rectangle area : allAreas) {
-            if (distanceFromPlayerToArea(player, area) <= SPAWN_AREA_RADIUS) {
+        for (int i = 0; i < MAX_SPAWN_ATTEMPTS; i++) {
+            float randomX = randomInside(area.x, area.width);
+            float randomY = randomInside(area.y, area.height);
+            Rectangle testBounds = new Rectangle(randomX, randomY, ORC_SPAWN_SIZE, ORC_SPAWN_SIZE);
+
+            boolean farEnough = !keepAwayFromPlayer || isFarEnoughFromPlayer(player, testBounds);
+            if (farEnough && !mapHandler.isColliding(testBounds)) {
+                orcs.add(createOrc(randomX, randomY, spawnArea.enemyType()));
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private Orc createOrc(float x, float y, String enemyType) {
+        if (GameConfig.usesOrc2Skin(enemyType)) {
+            return new OrcBrute(
+                x, y,
+                orc2Textures.idle,
+                orc2Textures.walk,
+                orc2Textures.attack,
+                orc2Textures.death
+            );
+        }
+
+        return new Orc(
+            x, y,
+            orc1Textures.idle,
+            orc1Textures.walk,
+            orc1Textures.attack,
+            orc1Textures.death
+        );
+    }
+
+    private List<EnemySpawnArea> getNearbySpawnAreas(Player player, MapHandler mapHandler) {
+        List<EnemySpawnArea> nearbyAreas = new ArrayList<>();
+
+        for (EnemySpawnArea area : mapHandler.getEnemySpawnAreas()) {
+            if (distanceFromPlayerToArea(player, area.bounds()) <= SPAWN_AREA_RADIUS) {
                 nearbyAreas.add(area);
             }
         }
@@ -132,5 +278,8 @@ public class OrcManager {
         float dy = Math.max(Math.max(area.y - playerY, 0f), playerY - (area.y + area.height));
 
         return (float) Math.sqrt(dx * dx + dy * dy);
+    }
+
+    private record SpawnProfile(int maxOrcs, float spawnInterval, boolean periodicSpawn, boolean instantPopulate) {
     }
 }

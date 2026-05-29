@@ -4,7 +4,7 @@ package rpg.game.player;
 public class PlayerStats {
     private static final int EXP_PER_LEVEL = 100;
 
-    private int gold = 2000;
+    private int gold = 4000;
     private int hp = 100;
     private int maxHp = 100;
     private int exp = 0;

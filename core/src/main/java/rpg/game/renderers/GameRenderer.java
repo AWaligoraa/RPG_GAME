@@ -60,7 +60,7 @@ public class GameRenderer {
 
         // Interfejs oparty o viewport HUD-a.
         hud.draw(player);
-        questTrackerUI.draw(batch, hud.getViewport(), questState);
+        questTrackerUI.draw(batch, hud.getViewport(), questState, player);
         interactionPromptUI.draw(batch, hud.getViewport(), interactionHint);
         notificationUI.draw(batch, hud.getViewport(), delta);
 

@@ -13,6 +13,8 @@ public class NpcFactory {
         register("dziadek", OldManNpc::new);
         register("sprzedawca", MerchantNpc::new);
         register("tajemniczaosoba", MysteriousPersonNpc::new);
+        register("straznik", ForestGuardNpc::new);
+        register("forestguard", ForestGuardNpc::new);
     }
 
     public NPC create(String type, float x, float y, String message, TextureRegion[][] sprites) {

@@ -41,10 +41,13 @@ class GameWorldController {
 
     // Glowny update rozgrywki wykonywany tylko w trybie PLAYING.
     void update(float delta) {
-        if (screen.isVillageMap()) {
-            // Na mapie wioski aktywne sa orki oraz ich walka z graczem.
+        if (screen.isOrcCombatMap()) {
+            // Las (wioska) i oboz orkow: respawn wrogow i walka.
             playerController.update(player, delta, screen.getMapHandler(), orcManager.getOrcs());
             orcManager.update(delta, player, screen.getMapHandler());
+            if (orcManager.consumeCampClearedEvent()) {
+                screen.onOrcCampCleared();
+            }
         } else {
             // Na innych mapach orki i zloto z dropow sa czyszczone.
             playerController.update(player, delta, screen.getMapHandler(), Collections.emptyList());

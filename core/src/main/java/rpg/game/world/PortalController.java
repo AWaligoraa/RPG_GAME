@@ -3,9 +3,12 @@ package rpg.game.world;
 import com.badlogic.gdx.maps.MapObject;
 import com.badlogic.gdx.maps.objects.RectangleMapObject;
 import com.badlogic.gdx.math.Rectangle;
+import rpg.game.enemies.OrcManager;
 import rpg.game.player.Player;
+import rpg.game.quest.QuestState;
 import rpg.game.screens.GameScreen;
 import rpg.game.ui.dialog.DialogOption;
+import rpg.game.utils.GameConfig;
 
 public class PortalController {
     private static final float BLOCKED_PORTAL_PUSHBACK = 42f;
@@ -24,8 +27,10 @@ public class PortalController {
 
         String nextMap = portal.getProperties().get("cel", String.class);
 
+        QuestState questState = gameScreen.getQuestState();
+
         // Blokada przejscia do wioski dopoki gracz nie ma broni.
-        if ("maps/villageLocation.tmx".equals(nextMap) && !gameScreen.getQuestState().isSwordFound()) {
+        if ("maps/villageLocation.tmx".equals(nextMap) && !questState.isSwordFound()) {
             pushPlayerAwayFromPortal(player, portal, mapHandler);
             gameScreen.showConversation(
                 "Nie mozesz isc dalej bez broni!",
@@ -34,12 +39,76 @@ public class PortalController {
             return;
         }
 
+        if (GameConfig.isOrcCampMap(nextMap) && !tryEnterOrcCamp(player, portal, mapHandler, questState)) {
+            return;
+        }
+
+        if (isLeavingOrcCamp(mapHandler, nextMap) && !canLeaveOrcCamp(questState)) {
+            pushPlayerAwayFromPortal(player, portal, mapHandler);
+            gameScreen.showConversation(
+                "Nie mozesz uciec! Pokonaj wszystkich wodzow w obozie.",
+                new DialogOption("Walcze dalej!", () -> gameScreen.hideMessage())
+            );
+            return;
+        }
+
         if (nextMap != null) {
             Float sx = portal.getProperties().get("spawnX", Float.class);
             Float sy = portal.getProperties().get("spawnY", Float.class);
 
+            if (GameConfig.isOrcCampMap(nextMap)) {
+                gameScreen.setCampEntryPoint(sx, sy, portal);
+            }
+
             gameScreen.changeMap(nextMap, sx, sy);
         }
+    }
+
+    private boolean isLeavingOrcCamp(MapHandler mapHandler, String nextMap) {
+        return GameConfig.isOrcCampMap(mapHandler.getCurrentMapPath())
+            && nextMap != null
+            && !GameConfig.isOrcCampMap(nextMap);
+    }
+
+    private boolean canLeaveOrcCamp(QuestState questState) {
+        if (questState.isOrcCampCleared()) {
+            return true;
+        }
+
+        OrcManager orcManager = gameScreen.getOrcManager();
+        return orcManager != null && orcManager.isCampExitUnlocked();
+    }
+
+    private boolean tryEnterOrcCamp(Player player, MapObject portal, MapHandler mapHandler, QuestState questState) {
+        if (!questState.isForestUnlocked()) {
+            pushPlayerAwayFromPortal(player, portal, mapHandler);
+            gameScreen.showConversation(
+                "Najpierw musisz otworzyc brame do Zakazanego Lasu.",
+                new DialogOption("OK", () -> gameScreen.hideMessage())
+            );
+            return false;
+        }
+
+        if (player.getLevel() < GameConfig.ORC_CAMP_REQUIRED_LEVEL) {
+            pushPlayerAwayFromPortal(player, portal, mapHandler);
+            gameScreen.showConversation(
+                "Oboz wodzow jest zbyt niebezpieczny. Potrzebujesz co najmniej poziomu "
+                    + GameConfig.ORC_CAMP_REQUIRED_LEVEL + ". Farmuj orki w lesie!",
+                new DialogOption("OK", () -> gameScreen.hideMessage())
+            );
+            return false;
+        }
+
+        if (!questState.isOrcCampUnlocked()) {
+            pushPlayerAwayFromPortal(player, portal, mapHandler);
+            gameScreen.showConversation(
+                "Straznik przy bramie musi cie wpuscic. Porozmawiaj z nim, gdy bedziesz gotow.",
+                new DialogOption("OK", () -> gameScreen.hideMessage())
+            );
+            return false;
+        }
+
+        return true;
     }
 
     private void pushPlayerAwayFromPortal(Player player, MapObject portal, MapHandler mapHandler) {

@@ -12,6 +12,7 @@ import java.util.List;
 
 public class GoldDropManager {
     public static final int ORC_GOLD_AMOUNT = 40;
+    public static final int ORC_BRUTE_GOLD_AMOUNT = 75;
     private static final float DRAW_SIZE = 30f;
     private static final int ICON_SIZE = 32;
     private static final int COIN_ICON_X = 192;

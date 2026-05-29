@@ -8,6 +8,7 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.utils.viewport.Viewport;
 import rpg.game.ui.FontFactory;
+import rpg.game.player.Player;
 import rpg.game.quest.QuestTrackerEntry;
 import rpg.game.quest.QuestState;
 
@@ -29,8 +30,8 @@ public class QuestTrackerUI {
         shapeRenderer = new ShapeRenderer();
     }
 
-    public void draw(SpriteBatch batch, Viewport viewport, QuestState questState) {
-        List<QuestTrackerEntry> entries = questState.getTrackerEntries();
+    public void draw(SpriteBatch batch, Viewport viewport, QuestState questState, Player player) {
+        List<QuestTrackerEntry> entries = questState.getTrackerEntries(player);
         if (entries.isEmpty()) {
             return;
         }
