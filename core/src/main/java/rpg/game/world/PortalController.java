@@ -9,17 +9,33 @@ import rpg.game.quest.QuestState;
 import rpg.game.screens.GameScreen;
 import rpg.game.ui.dialog.DialogOption;
 import rpg.game.utils.GameConfig;
+import rpg.game.world.PortalSpawn;
 
 public class PortalController {
     private static final float BLOCKED_PORTAL_PUSHBACK = 42f;
+    private static final float MAP_CHANGE_PORTAL_COOLDOWN = 0.45f;
 
     private GameScreen gameScreen;
+    private float portalCooldown;
 
     public PortalController(GameScreen gameScreen) {
         this.gameScreen = gameScreen;
     }
 
+    public void tick(float delta) {
+        if (portalCooldown > 0f) {
+            portalCooldown = Math.max(0f, portalCooldown - delta);
+        }
+    }
+
+    public void onMapChanged() {
+        portalCooldown = MAP_CHANGE_PORTAL_COOLDOWN;
+    }
+
     public void checkPortals(Player player, MapHandler mapHandler) {
+        if (portalCooldown > 0f) {
+            return;
+        }
         MapObject portal = mapHandler.getPortalAt(player.getBounds());
         if (portal == null) {
             return;
@@ -57,10 +73,22 @@ public class PortalController {
             Float sy = portal.getProperties().get("spawnY", Float.class);
 
             if (GameConfig.isOrcCampMap(nextMap)) {
-                gameScreen.setCampEntryPoint(sx, sy, portal);
+                gameScreen.changeMapAtDestinationPortal(
+                    nextMap,
+                    GameConfig.PORTAL_CAMP_EXIT,
+                    PortalSpawn.Mode.ORC_CAMP_ENTRY,
+                    portal
+                );
+            } else if (isLeavingOrcCamp(mapHandler, nextMap)) {
+                gameScreen.changeMapAtDestinationPortal(
+                    nextMap,
+                    GameConfig.PORTAL_CAMP_ENTER,
+                    PortalSpawn.Mode.VILLAGE_FROM_ORC_CAMP,
+                    portal
+                );
+            } else {
+                gameScreen.changeMap(nextMap, sx, sy);
             }
-
-            gameScreen.changeMap(nextMap, sx, sy);
         }
     }
 
