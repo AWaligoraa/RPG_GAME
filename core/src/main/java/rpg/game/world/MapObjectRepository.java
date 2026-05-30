@@ -20,6 +20,26 @@ public class MapObjectRepository {
         return null;
     }
 
+    public Rectangle getPortalBoundsByName(TiledMap map, String portalName) {
+        if (portalName == null) {
+            return null;
+        }
+
+        MapLayer layer = map.getLayers().get(GameConfig.LAYER_PORTAL);
+        if (layer == null) {
+            return null;
+        }
+
+        for (MapObject obj : layer.getObjects()) {
+            if (portalName.equals(obj.getName()) && obj instanceof RectangleMapObject) {
+                Rectangle rect = ((RectangleMapObject) obj).getRectangle();
+                return new Rectangle(rect);
+            }
+        }
+
+        return null;
+    }
+
     public String getSignText(TiledMap map, Rectangle area) {
         MapLayer layer = map.getLayers().get(GameConfig.LAYER_SIGNS);
         if (layer == null) return null;

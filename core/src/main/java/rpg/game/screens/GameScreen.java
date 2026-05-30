@@ -10,6 +10,7 @@ import rpg.game.enemies.Orc;
 import rpg.game.ui.shop.ShopUI;
 import rpg.game.utils.GameMode;
 import rpg.game.world.MapHandler;
+import rpg.game.world.PortalSpawn;
 import rpg.game.MyGDXGame;
 import rpg.game.player.Player;
 import rpg.game.utils.GameConfig;
@@ -61,6 +62,7 @@ public class GameScreen implements Screen {
 
     private OrcManager orcManager;
     private GoldDropManager goldDropManager;
+    private PortalController portalController;
 
     private float campEntryX;
     private float campEntryY;
@@ -73,7 +75,7 @@ public class GameScreen implements Screen {
 
     public GameScreen(MyGDXGame game, GameSaveData saveData) {
         this.game = game;
-        PortalController portalController = new PortalController(this);
+        portalController = new PortalController(this);
 
         iconsTexture = new Texture("ui/#2 - Transparent Icons & Drop Shadow.png");
 
@@ -257,11 +259,43 @@ public class GameScreen implements Screen {
                 campEntryY = spawnY;
             }
         }
+        portalController.onMapChanged();
         hideMessage();
         goldDropManager.clear();
 
         if (GameConfig.isOrcCampMap(mapPath) && questState.isOrcCampCleared()) {
             setupClearedOrcCamp(spawnX, spawnY);
+        }
+    }
+
+    public void changeMapAtDestinationPortal(
+        String mapPath,
+        String destinationPortalName,
+        PortalSpawn.Mode spawnMode,
+        MapObject sourcePortal
+    ) {
+        mapHandler.dispose();
+        mapHandler = new MapHandler(mapPath);
+        mapHandler.setQuestState(questState);
+
+        float[] spawn = PortalSpawn.compute(
+            mapHandler.getPortalBoundsByName(destinationPortalName),
+            spawnMode
+        );
+        player.teleport(spawn[0], spawn[1]);
+
+        if (spawnMode == PortalSpawn.Mode.ORC_CAMP_ENTRY) {
+            campEntryX = spawn[0];
+            campEntryY = spawn[1];
+            setCampEntryPoint(spawn[0], spawn[1], sourcePortal);
+        }
+
+        portalController.onMapChanged();
+        hideMessage();
+        goldDropManager.clear();
+
+        if (GameConfig.isOrcCampMap(mapPath) && questState.isOrcCampCleared()) {
+            setupClearedOrcCamp(spawn[0], spawn[1]);
         }
     }
 

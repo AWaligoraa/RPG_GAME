@@ -127,6 +127,10 @@ public class MapHandler {
         return portal;
     }
 
+    public Rectangle getPortalBoundsByName(String portalName) {
+        return repository.getPortalBoundsByName(tiledMap, portalName);
+    }
+
     /** Odslania portal wyjscia ustawiony w Tiled (warstwa Portal, np. nazwa do_lasu). */
     public void activateCampExitPortals() {
         if (!GameConfig.isOrcCampMap(currentMapPath)) {

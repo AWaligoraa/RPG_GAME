@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.1" orientation="orthogonal" renderorder="right-down" width="22" height="16" tilewidth="32" tileheight="32" infinite="0" nextlayerid="10" nextobjectid="29">
+<map version="1.10" tiledversion="1.12.1" orientation="orthogonal" renderorder="right-down" width="22" height="16" tilewidth="32" tileheight="32" infinite="0" nextlayerid="11" nextobjectid="73">
  <tileset firstgid="1" source="../graphics/tilesets/Grass.tsx"/>
  <tileset firstgid="529" source="../graphics/tilesets/Decorations.tsx"/>
  <tileset firstgid="1593" source="../graphics/tilesets/ObjectsV2.tsx"/>
@@ -7,7 +7,7 @@
  <tileset firstgid="3137" source="../graphics/tilesets/Paths.tsx"/>
  <layer id="1" name="BG_Trawa" width="22" height="16">
   <data encoding="csv">
-63,63,63,2958,2958,2984,2984,2984,2984,2984,2984,2984,2984,2984,2984,2984,2984,2984,2958,63,63,63,
+63,63,63,534,2958,2984,2984,2984,2984,2984,2984,2984,2984,2984,2984,2984,2984,2984,2958,63,63,63,
 63,63,63,63,2958,2984,2984,2984,2984,2984,2984,2984,2984,2984,2984,2984,2984,2984,2958,63,63,63,
 63,63,63,63,2958,2984,2984,2984,2984,2984,2984,2984,2984,2984,2984,2984,2984,2984,2958,63,63,63,
 63,63,63,63,2958,2984,2984,2984,2984,2984,2984,2984,2984,2984,63,2984,2984,2984,2958,63,63,63,
@@ -48,20 +48,40 @@
  <layer id="9" name="BG_dekoracja" width="22" height="16">
   <data encoding="csv">
 0,0,0,0,0,0,0,0,0,0,0,0,0,2583,2584,0,0,0,0,0,0,0,
-0,0,0,0,0,0,0,0,0,0,0,0,0,2749,2750,0,0,0,0,543,544,0,
-0,0,0,0,0,0,0,0,0,0,0,0,0,1801,1852,0,0,0,0,551,552,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,2749,2750,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,1801,1852,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,755,0,0,0,0,0,1905,1794,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1404,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1413,1414,0,0,0,0,0,
+0,0,0,0,0,0,1397,1389,0,0,0,0,0,0,0,1429,1430,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,592,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,600,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,597,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+</data>
+ </layer>
+ <layer id="10" name="FG_drzewa+reszta" width="22" height="16">
+  <data encoding="csv">
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,543,544,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,551,552,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,543,544,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,543,544,
 0,551,552,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,559,560,
-0,0,0,0,0,0,0,0,0,1436,0,0,0,0,0,0,0,1404,0,0,551,552,
-0,0,0,0,0,0,598,0,0,1444,0,0,0,0,0,1413,1414,0,0,0,0,0,
-0,0,0,0,0,0,1397,1389,0,0,0,0,0,0,0,1429,1430,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,551,552,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,543,544,543,544,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,551,567,568,552,
 0,0,0,0,0,0,0,0,1437,0,0,0,0,0,1453,0,0,0,0,551,552,0,
-0,0,0,0,0,0,0,0,1445,0,0,0,0,0,1461,0,0,0,592,0,0,0,
-0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,600,0,0,0,
-0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,597,0,
+0,0,0,0,0,0,0,0,1445,0,0,0,0,0,1461,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 </data>
  </layer>
@@ -90,13 +110,54 @@
   <object id="21" x="-2" y="505" width="709" height="8"/>
   <object id="22" x="699" y="-2" width="4" height="512"/>
   <object id="23" x="-1" y="-5" width="700" height="8"/>
+  <object id="29" x="128" y="2" width="24" height="285"/>
+  <object id="30" x="152" y="254" width="40" height="37"/>
+  <object id="31" x="154" y="241" width="34" height="12"/>
+  <object id="32" x="159" y="287" width="160" height="33"/>
+  <object id="33" x="191" y="319" width="130" height="32"/>
+  <object id="34" x="192" y="254" width="62" height="32"/>
+  <object id="35" x="254" y="273" width="64" height="13"/>
+  <object id="36" x="415" y="274" width="126" height="76"/>
+  <object id="37" x="486" y="249" width="52" height="28"/>
+  <object id="38" x="540" y="256" width="34" height="63"/>
+  <object id="39" x="547" y="239" width="60" height="47"/>
+  <object id="40" x="577" y="3" width="29" height="236"/>
+  <object id="41" x="548" y="204" width="25" height="16"/>
+  <object id="42" x="413" y="61" width="67" height="65"/>
+  <object id="43" x="415" y="46" width="64" height="19"/>
+  <object id="44" x="441" y="22" width="13" height="22"/>
+  <object id="45" x="454" y="33" width="12" height="13"/>
+  <object id="46" x="426" y="35" width="12" height="10"/>
+  <object id="47" x="228" y="99" width="25" height="27"/>
+  <object id="48" x="156" y="5" width="67" height="53"/>
+  <object id="49" x="152" y="47" width="72" height="48"/>
+  <object id="50" x="446" y="382" width="32" height="33"/>
+  <object id="51" x="254" y="383" width="31" height="32"/>
+  <object id="52" x="58" y="161" width="11" height="32"/>
+  <object id="53" x="635" y="354" width="9" height="31"/>
+  <object id="54" x="582" y="396" width="21" height="47"/>
+  <object id="55" x="601" y="319" width="11" height="32"/>
+  <object id="56" x="666" y="319" width="11" height="32"/>
+  <object id="57" x="665" y="188" width="12" height="36"/>
+  <object id="58" x="632" y="63" width="11" height="35"/>
+  <object id="59" x="664" y="164" width="12" height="30"/>
+  <object id="60" x="5" y="-1" width="25" height="133"/>
+  <object id="61" x="3" y="131" width="12" height="16"/>
+  <object id="62" x="25" y="0" width="37" height="63"/>
+  <object id="63" x="61" y="0" width="13" height="20"/>
+  <object id="64" x="74" y="5" width="13" height="10"/>
+  <object id="65" x="73" y="4" width="21" height="4"/>
+  <object id="66" x="30" y="63" width="18" height="19"/>
+  <object id="67" x="47" y="64" width="11" height="8"/>
+  <object id="68" x="32" y="82" width="8" height="8"/>
+  <object id="69" x="64" y="22" width="5" height="7"/>
  </objectgroup>
  <objectgroup id="3" name="Portal">
-  <object id="25" name="do_lasu" x="294" y="453" width="87" height="39">
+  <object id="25" name="do_lasu" x="324" y="461" width="87" height="39">
    <properties>
     <property name="cel" value="maps/villageLocation.tmx"/>
-    <property name="spawnX" type="float" value="884"/>
-    <property name="spawnY" type="float" value="242"/>
+    <property name="spawnX" type="float" value="1350"/>
+    <property name="spawnY" type="float" value="450"/>
    </properties>
   </object>
  </objectgroup>

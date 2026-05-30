@@ -61,6 +61,7 @@ class GameWorldController {
         }
 
         // Portale moga zmienic mape po wejsciu gracza w obszar przejscia.
+        portalController.tick(delta);
         portalController.checkPortals(player, screen.getMapHandler());
 
         // Smierc gracza przelacza ekran w tryb GAME_OVER.

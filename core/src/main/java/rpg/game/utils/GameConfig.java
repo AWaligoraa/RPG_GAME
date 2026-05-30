@@ -55,4 +55,9 @@ public class GameConfig {
     /** Nazwa portalu wyjscia z obozu w Tiled (warstwa Portal). */
     public static final String PORTAL_CAMP_EXIT = "do_lasu";
     public static final String PROPERTY_PORTAL_HIDDEN = "hidden";
+
+    /** Odleglosc spawnu na lesie od lewej krawedzi portalu do_obozu (libGDX). */
+    public static final float ORC_CAMP_VILLAGE_RETURN_OFFSET_X = -100f;
+    /** Odleglosc spawnu w obozie nad portalem do_lasu — zeby nie odpalic wyjscia od razu. */
+    public static final float ORC_CAMP_ENTRY_GAP_ABOVE_PORTAL = 12f;
 }
