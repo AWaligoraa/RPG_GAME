@@ -47,8 +47,8 @@ public class ShopUI {
         itemsForSale.add(new Item("Mocny Miecz", new TextureRegion(iconsSheet, 64, 160, 32, 32), ItemType.WEAPON, 200, 17));
         itemsForSale.add(new Item("Miecz Lesny", new TextureRegion(iconsSheet, 128, 160, 32, 32), ItemType.WEAPON, 350, 20));
         itemsForSale.add(new Item("Miecz Krola", new TextureRegion(iconsSheet, 96, 160, 32, 32), ItemType.WEAPON, 500, 25));
-        itemsForSale.add(new Item("Skorzana Zbroja", new TextureRegion(iconsSheet, 160, 224, 32, 32), ItemType.ARMOR, 280, 20));
         itemsForSale.add(new Item("Ostrze Lancelota", new TextureRegion(iconsSheet, 192, 160, 32, 32), ItemType.WEAPON, 1500, 50));
+        itemsForSale.add(new Item("Skorzana Zbroja", new TextureRegion(iconsSheet, 160, 224, 32, 32), ItemType.ARMOR, 280, 20));
         itemsForSale.add(new Item("Zelazna Zbroja", new TextureRegion(iconsSheet, 128, 224, 32, 32), ItemType.ARMOR, 735, 40));
         itemsForSale.add(new Item("Pancerz Smoka", new TextureRegion(iconsSheet, 224, 224, 32, 32), ItemType.ARMOR, 1175, 60));
 

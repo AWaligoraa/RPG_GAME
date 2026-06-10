@@ -37,7 +37,7 @@ public class Orc extends Enemy {
     private float stateTime = 0f;
 
     public Orc(float startX, float startY, Texture idleTex, Texture walkTex, Texture attackTex, Texture deathTex) {
-        this(startX, startY, idleTex, walkTex, attackTex, deathTex, 50, 60, 12, 60f);
+        this(startX, startY, idleTex, walkTex, attackTex, deathTex, 75, 60, 14, 60f);
     }
 
     public Orc(

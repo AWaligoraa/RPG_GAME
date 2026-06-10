@@ -37,7 +37,7 @@ public class Player {
     // Aktualny stan gracza i jego pozycja.
     private float x = 1080;
     private float y = 250;
-    private float speed = 360;
+    private float speed = 200;
 
     public State currentState = State.IDLE;
     private Direction currentDirection = Direction.DOWN;

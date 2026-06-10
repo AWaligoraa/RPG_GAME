@@ -10,7 +10,7 @@ import rpg.game.world.MapHandler;
 
 // Straznik przy bramie do lasu - wpuszcza gracza do obozu orkow.
 public class ForestGuardNpc extends NPC {
-    private static final int SPRITE_ROW = 8;
+    private static final int SPRITE_ROW = 7;
     private static final int SPRITE_COL = 0;
 
     public ForestGuardNpc(float x, float y, String message, TextureRegion[][] sprites) {

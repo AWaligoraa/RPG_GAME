@@ -32,8 +32,8 @@ public class OrcCampQuest extends Quest {
         if (player.getLevel() < GameConfig.ORC_CAMP_REQUIRED_LEVEL) {
             gameScreen.showConversation(
                 "Za slaby jestes na oboz wodzow. Orki w lesie cie pokonaja - wroc, gdy osiagniesz poziom "
-                    + GameConfig.ORC_CAMP_REQUIRED_LEVEL + ".",
-                new DialogOption("Bede farmic", () -> gameScreen.hideMessage())
+                    + GameConfig.ORC_CAMP_REQUIRED_LEVEL + " .",
+                new DialogOption("Dobrze, nie moga sie doczekac tego wyzwania.", () -> gameScreen.hideMessage())
             );
             return;
         }
@@ -116,7 +116,7 @@ public class OrcCampQuest extends Quest {
 
         if (!campUnlocked) {
             if (playerLevel < GameConfig.ORC_CAMP_REQUIRED_LEVEL) {
-                return "Farmuj orki w lesie - osiagnij poziom " + GameConfig.ORC_CAMP_REQUIRED_LEVEL;
+                return "Farmij orki w lesie - osiagnij poziom " + GameConfig.ORC_CAMP_REQUIRED_LEVEL;
             }
             return "Porozmawiaj ze straznikiem przy bramie do lasu";
         }
