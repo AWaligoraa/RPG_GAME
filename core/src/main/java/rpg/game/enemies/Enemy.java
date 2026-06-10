@@ -17,6 +17,7 @@ public abstract class Enemy {
     protected float x;
     protected float y;
     protected int hp;
+    protected int maxHp;
     protected int expReward;
     protected int attackDamage;
     protected float speed;
@@ -35,6 +36,7 @@ public abstract class Enemy {
         this.x = x;
         this.y = y;
         this.hp = hp;
+        this.maxHp = hp;
         this.expReward = expReward;
         this.attackDamage = attackDamage;
         this.speed = speed;
@@ -87,6 +89,38 @@ public abstract class Enemy {
 
     public float getDropCenterY() {
         return y + bounds.height / 2f;
+    }
+
+    // Procent aktualnego HP potrzebny do paska zycia nad przeciwnikiem.
+    public float getHealthPercent() {
+        if (maxHp <= 0) {
+            return 0f;
+        }
+
+        return Math.max(0f, Math.min(1f, hp / (float) maxHp));
+    }
+
+    // Pasek HP pokazujemy tylko dla zywych i juz zranionych przeciwnikow.
+    public boolean shouldDrawHealthBar() {
+        return currentState != State.DYING
+            && currentState != State.DEAD
+            && hp < maxHp;
+    }
+
+    public float getHealthBarX() {
+        return bounds.x;
+    }
+
+    public float getHealthBarY() {
+        return bounds.y + bounds.height + 6f;
+    }
+
+    public float getHealthBarWidth() {
+        return bounds.width;
+    }
+
+    public float getHealthBarHeight() {
+        return 4f;
     }
 
     // Konkretne typy przeciwnikow musza same okreslic AI i rysowanie.

@@ -1,6 +1,8 @@
 package rpg.game.renderers;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.math.Vector3;
 import com.badlogic.gdx.utils.ScreenUtils;
@@ -18,7 +20,11 @@ import rpg.game.ui.shop.ShopUI;
 import rpg.game.world.MapHandler;
 
 public class GameRenderer {
+    private static final float HEALTH_BAR_BORDER = 1f;
+    private static final Color HEALTH_BAR_FILL = new Color(0.9f, 0.05f, 0.02f, 1f);
+
     private final SpriteBatch batch;
+    private final ShapeRenderer shapeRenderer = new ShapeRenderer();
 
     public GameRenderer(SpriteBatch batch) {
         this.batch = batch;
@@ -48,13 +54,15 @@ public class GameRenderer {
 
         batch.setProjectionMatrix(map.getCamera().combined);
         batch.begin();
-        map.drawNPCs(batch);
+        map.drawNPCs(batch, questState, player);
         player.draw(batch);
         for (Orc orc : orcList) {
             orc.draw(batch);
         }
         goldDropManager.draw(batch);
         batch.end();
+
+        drawEnemyHealthBars(map, orcList);
 
         map.renderForeground();
 
@@ -85,5 +93,43 @@ public class GameRenderer {
 
         // Dialogi sa zawsze na wierzchu.
         dialogUI.render(delta);
+    }
+
+    // Rysuje paski HP nad aktywnymi przeciwnikami.
+    private void drawEnemyHealthBars(MapHandler map, java.util.List<Orc> orcList) {
+        shapeRenderer.setProjectionMatrix(map.getCamera().combined);
+        shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
+
+        for (Orc orc : orcList) {
+            if (!orc.shouldDrawHealthBar()) {
+                continue;
+            }
+
+            float x = orc.getHealthBarX();
+            float y = orc.getHealthBarY();
+            float width = orc.getHealthBarWidth();
+            float height = orc.getHealthBarHeight();
+            float fill = width * orc.getHealthPercent();
+
+            shapeRenderer.setColor(Color.BLACK);
+            shapeRenderer.rect(
+                x - HEALTH_BAR_BORDER,
+                y - HEALTH_BAR_BORDER,
+                width + HEALTH_BAR_BORDER * 2f,
+                height + HEALTH_BAR_BORDER * 2f
+            );
+
+            shapeRenderer.setColor(0.25f, 0f, 0f, 1f);
+            shapeRenderer.rect(x, y, width, height);
+
+            shapeRenderer.setColor(HEALTH_BAR_FILL);
+            shapeRenderer.rect(x, y, fill, height);
+        }
+
+        shapeRenderer.end();
+    }
+
+    public void dispose() {
+        shapeRenderer.dispose();
     }
 }

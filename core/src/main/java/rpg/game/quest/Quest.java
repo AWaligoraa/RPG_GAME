@@ -34,6 +34,11 @@ public abstract class Quest {
     // Mowi, czy quest jest zakonczony i nie powinien byc robiony drugi raz.
     public abstract boolean isCompleted();
 
+    // Mowi, czy gracz juz rozpoczal questa.
+    public boolean isStarted() {
+        return false;
+    }
+
     // Zwraca tekst aktualnego celu widoczny w QuestTrackerUI.
     public abstract String getCurrentObjective();
 

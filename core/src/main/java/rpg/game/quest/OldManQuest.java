@@ -71,6 +71,11 @@ public class OldManQuest extends Quest {
     }
 
     @Override
+    public boolean isStarted() {
+        return talked;
+    }
+
+    @Override
     public String getCurrentObjective() {
         if (!talked || completed) {
             return null;
@@ -106,10 +111,6 @@ public class OldManQuest extends Quest {
             new DialogOption("OK", () -> gameScreen.hideMessage())
         );
         return true;
-    }
-
-    public boolean isTalked() {
-        return talked;
     }
 
     public boolean isSwordFound() {

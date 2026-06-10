@@ -3,9 +3,6 @@ package rpg.game.screens;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.Texture;
-import com.badlogic.gdx.maps.MapObject;
-import com.badlogic.gdx.maps.objects.RectangleMapObject;
-import com.badlogic.gdx.math.Rectangle;
 import rpg.game.enemies.Orc;
 import rpg.game.ui.shop.ShopUI;
 import rpg.game.utils.GameMode;
@@ -64,11 +61,6 @@ public class GameScreen implements Screen {
     private GoldDropManager goldDropManager;
     private PortalController portalController;
 
-    private float campEntryX;
-    private float campEntryY;
-    private float campReturnX = 820f;
-    private float campReturnY = 720f;
-
     public GameScreen(MyGDXGame game) {
         this(game, null);
     }
@@ -96,13 +88,6 @@ public class GameScreen implements Screen {
         }
         mapHandler.setQuestState(questState);
         questState.bindGameScreen(this);
-
-        if (saveData != null
-            && saveData.mapPath != null
-            && GameConfig.isOrcCampMap(saveData.mapPath)
-            && questState.isOrcCampCleared()) {
-            setupClearedOrcCamp(saveData.playerX, saveData.playerY);
-        }
 
         hud = new Hud();
         inventoryUI = new InventoryUI();
@@ -254,25 +239,16 @@ public class GameScreen implements Screen {
         mapHandler.setQuestState(questState);
         if (spawnX != null && spawnY != null) {
             player.teleport(spawnX, spawnY);
-            if (GameConfig.isOrcCampMap(mapPath)) {
-                campEntryX = spawnX;
-                campEntryY = spawnY;
-            }
         }
         portalController.onMapChanged();
         hideMessage();
         goldDropManager.clear();
-
-        if (GameConfig.isOrcCampMap(mapPath) && questState.isOrcCampCleared()) {
-            setupClearedOrcCamp(spawnX, spawnY);
-        }
     }
 
     public void changeMapAtDestinationPortal(
         String mapPath,
         String destinationPortalName,
-        PortalSpawn.Mode spawnMode,
-        MapObject sourcePortal
+        PortalSpawn.Mode spawnMode
     ) {
         mapHandler.dispose();
         mapHandler = new MapHandler(mapPath);
@@ -284,24 +260,9 @@ public class GameScreen implements Screen {
         );
         player.teleport(spawn[0], spawn[1]);
 
-        if (spawnMode == PortalSpawn.Mode.ORC_CAMP_ENTRY) {
-            campEntryX = spawn[0];
-            campEntryY = spawn[1];
-            setCampEntryPoint(spawn[0], spawn[1], sourcePortal);
-        }
-
         portalController.onMapChanged();
         hideMessage();
         goldDropManager.clear();
-
-        if (GameConfig.isOrcCampMap(mapPath) && questState.isOrcCampCleared()) {
-            setupClearedOrcCamp(spawn[0], spawn[1]);
-        }
-    }
-
-    private void setupClearedOrcCamp(Float spawnX, Float spawnY) {
-        orcManager.enterClearedCampState();
-        mapHandler.activateCampExitPortals();
     }
 
     public GoldDropManager getGoldDropManager() {
@@ -312,28 +273,10 @@ public class GameScreen implements Screen {
         return orcManager;
     }
 
-    public void setCampEntryPoint(Float entryX, Float entryY, MapObject enterPortal) {
-        if (entryX != null && entryY != null) {
-            campEntryX = entryX;
-            campEntryY = entryY;
-        }
-
-        if (enterPortal instanceof RectangleMapObject rectanglePortal) {
-            Rectangle portalBounds = rectanglePortal.getRectangle();
-            campReturnX = portalBounds.x + portalBounds.width / 2f;
-            campReturnY = portalBounds.y + portalBounds.height / 2f;
-        }
-    }
-
     public void onOrcCampCleared() {
         mapHandler.activateCampExitPortals();
         showNotification("Wszyscy wodzowie pokonani! Droga powrotna otworzyla sie.");
         questState.getQuest(rpg.game.quest.OrcCampQuest.class).onCampRaidCompleted(this);
-    }
-
-    boolean isVillageMap() {
-        String currentMapPath = mapHandler.getCurrentMapPath();
-        return currentMapPath != null && currentMapPath.contains("villageLocation.tmx");
     }
 
     boolean isOrcCombatMap() {
@@ -384,6 +327,7 @@ public class GameScreen implements Screen {
         hud.dispose();
         if (shopSheet != null) shopSheet.dispose();
         if (iconsTexture != null) iconsTexture.dispose();
+        renderer.dispose();
         shopUI.dispose();
         inventoryUI.dispose();
         dialogUI.dispose();

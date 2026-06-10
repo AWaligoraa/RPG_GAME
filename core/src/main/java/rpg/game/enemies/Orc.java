@@ -259,6 +259,21 @@ public class Orc extends Enemy {
     }
 
     @Override
+    public float getHealthBarX() {
+        return x + HITBOX_W / 2f - getHealthBarWidth() / 2f;
+    }
+
+    @Override
+    public float getHealthBarY() {
+        return y - DRAW_OFFSET_Y + DRAW_SIZE - 8f;
+    }
+
+    @Override
+    public float getHealthBarWidth() {
+        return 36f;
+    }
+
+    @Override
     public void draw(SpriteBatch batch) {
         // Wybor aktualnej klatki animacji na podstawie stanu.
         TextureRegion currentFrame;

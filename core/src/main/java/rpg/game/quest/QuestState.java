@@ -7,9 +7,7 @@ import java.util.List;
 import java.util.Map;
 import rpg.game.player.Player;
 import rpg.game.screens.GameScreen;
-import rpg.game.utils.GameConfig;
 import rpg.game.save.SavedQuestData;
-import rpg.game.screens.GameScreen;
 import rpg.game.world.MapHandler;
 
 // Trzyma questy aktywne w grze i daje prosty dostep dla UI, save i interakcji.
@@ -149,12 +147,6 @@ public class QuestState {
 
     public boolean isOrcCampCleared() {
         return getQuest(OrcCampQuest.class).isCampCleared();
-    }
-
-    public boolean canEnterOrcCamp(int playerLevel) {
-        return isForestUnlocked()
-            && isOrcCampUnlocked()
-            && playerLevel >= GameConfig.ORC_CAMP_REQUIRED_LEVEL;
     }
 
     private boolean isPlayerOnOrcCampMap() {

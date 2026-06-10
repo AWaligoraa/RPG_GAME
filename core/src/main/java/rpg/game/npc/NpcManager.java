@@ -9,15 +9,23 @@ import com.badlogic.gdx.maps.objects.RectangleMapObject;
 import com.badlogic.gdx.maps.tiled.TiledMap;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Array;
+import rpg.game.player.Player;
+import rpg.game.quest.QuestState;
 
 public class NpcManager {
+    private static final String QUEST_MARKER_PATH = "ui/questionMark.png";
+
     private final Array<NPC> npcs = new Array<>();
     private final NpcFactory npcFactory = new NpcFactory();
     private Texture npcSheet;
+    private Texture questMarkerTexture;
+    private TextureRegion questMarkerRegion;
 
     public void load(TiledMap tiledMap) {
         dispose();
         npcSheet = new Texture("graphics/characters/Male3.png");
+        questMarkerTexture = new Texture(QUEST_MARKER_PATH);
+        questMarkerRegion = new TextureRegion(questMarkerTexture);
         TextureRegion[][] sprites = TextureRegion.split(npcSheet, 32, 48);
 
         MapLayer npcLayer = tiledMap.getLayers().get("NPC");
@@ -43,8 +51,15 @@ public class NpcManager {
         }
     }
 
-    public void draw(SpriteBatch batch) {
-        for (NPC npc : npcs) npc.draw(batch);
+    // Rysuje NPC oraz opcjonalny znak questa nad glowa.
+    public void draw(SpriteBatch batch, QuestState questState, Player player) {
+        for (NPC npc : npcs) {
+            npc.draw(batch);
+
+            if (questMarkerRegion != null && npc.shouldShowQuestMarker(questState, player)) {
+                npc.drawQuestMarker(batch, questMarkerRegion);
+            }
+        }
     }
 
     public NPC getAt(Rectangle area) {
@@ -56,6 +71,10 @@ public class NpcManager {
 
     public void dispose() {
         if (npcSheet != null) npcSheet.dispose();
+        if (questMarkerTexture != null) questMarkerTexture.dispose();
+        npcSheet = null;
+        questMarkerTexture = null;
+        questMarkerRegion = null;
         npcs.clear();
     }
 }

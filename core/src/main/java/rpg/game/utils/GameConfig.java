@@ -20,7 +20,7 @@ public class GameConfig {
         return mapPath != null && mapPath.contains("villageLocation.tmx");
     }
 
-    // Oboz orkow: minimalny poziom i typ wroga w Tiled.
+    // Oboz orkow: minimalny poziom i typy wrogow z Tiled.
     public static final int ORC_CAMP_REQUIRED_LEVEL = 2;
     public static final String ENEMY_TYPE_ORC = "orc";
     public static final String ENEMY_TYPE_ORC2 = "orc2";
@@ -51,13 +51,12 @@ public class GameConfig {
     public static final String OBJECT_GATE = "Brama";
     public static final String PROPERTY_ENEMY_TYPE = "enemyType";
 
+    // Portale obozu orkow.
     public static final String PORTAL_CAMP_ENTER = "do_obozu";
-    /** Nazwa portalu wyjscia z obozu w Tiled (warstwa Portal). */
     public static final String PORTAL_CAMP_EXIT = "do_lasu";
     public static final String PROPERTY_PORTAL_HIDDEN = "hidden";
 
-    /** Odleglosc spawnu na lesie od lewej krawedzi portalu do_obozu (libGDX). */
+    // Pozycje pomocnicze dla przejscia miedzy lasem i obozem.
     public static final float ORC_CAMP_VILLAGE_RETURN_OFFSET_X = -100f;
-    /** Odleglosc spawnu w obozie nad portalem do_lasu — zeby nie odpalic wyjscia od razu. */
     public static final float ORC_CAMP_ENTRY_GAP_ABOVE_PORTAL = 12f;
 }

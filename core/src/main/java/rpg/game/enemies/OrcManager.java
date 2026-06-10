@@ -10,8 +10,10 @@ import rpg.game.world.MapHandler;
 import java.util.ArrayList;
 import java.util.List;
 
+// Zarzadza orkami na mapach: spawn, update, drop zlota i stan obozu orkow.
 public class OrcManager {
     private static final float FOREST_SPAWN_INTERVAL = 4f;
+    private static final float CLEARED_CAMP_RESPAWN_INTERVAL = 8f;
     private static final int FOREST_MAX_ORCS = 7;
     private static final float SPAWN_AREA_RADIUS = 500f;
     private static final float MIN_PLAYER_DISTANCE = 100f;
@@ -37,6 +39,7 @@ public class OrcManager {
         orc2Textures = OrcTextures.loadOrc2();
     }
 
+    // Glowny update orkow na aktywnej mapie.
     public void update(float delta, Player player, MapHandler mapHandler) {
         String mapPath = mapHandler.getCurrentMapPath();
         SpawnProfile profile = getSpawnProfile(mapPath);
@@ -53,6 +56,10 @@ public class OrcManager {
 
         if (profile.periodicSpawn && spawnTimer >= profile.spawnInterval && orcs.size() < profile.maxOrcs) {
             spawnOrcNearPlayer(player, mapHandler);
+        }
+
+        if (GameConfig.isOrcCampMap(mapPath) && mapHandler.isOrcCampCleared()) {
+            respawnInClearedCamp(player, mapHandler);
         }
 
         for (Orc orc : orcs) {
@@ -77,6 +84,7 @@ public class OrcManager {
         return campExitUnlocked;
     }
 
+    // Zwraca jednorazowe zdarzenie ukonczenia obozu.
     public boolean consumeCampClearedEvent() {
         if (!campClearedEventPending) {
             return false;
@@ -111,6 +119,7 @@ public class OrcManager {
         onMapEntered(newMapPath, mapHandler, player, profile);
     }
 
+    // Po wejsciu na mape przygotowuje odpowiedni tryb spawnu.
     private void onMapEntered(String mapPath, MapHandler mapHandler, Player player, SpawnProfile profile) {
         orcs.clear();
         spawnTimer = 0f;
@@ -118,23 +127,18 @@ public class OrcManager {
         campClearedEventPending = false;
 
         if (GameConfig.isOrcCampMap(mapPath)) {
+            startCampRaidIfNeeded(mapHandler, player);
+
+            // Po ukonczeniu questa oboz nadal respawnuje moby,
+            // ale wyjscie jest od razu otwarte i nagroda nie odpala sie drugi raz.
             if (mapHandler.isOrcCampCleared()) {
-                enterClearedCampState();
-            } else {
-                startCampRaidIfNeeded(mapHandler, player);
+                campExitUnlocked = true;
+                campClearedEventPending = false;
             }
             return;
         }
 
         resetCampRaidState();
-    }
-
-    public void enterClearedCampState() {
-        orcs.clear();
-        campRaidInProgress = false;
-        campInitialOrcCount = 0;
-        campExitUnlocked = true;
-        campClearedEventPending = false;
     }
 
     private void startCampRaidIfNeeded(MapHandler mapHandler, Player player) {
@@ -154,6 +158,7 @@ public class OrcManager {
         campClearedEventPending = false;
     }
 
+    // Po zabiciu wszystkich orkow w obozie otwieramy droge powrotna.
     private void tryUnlockCampExit(String mapPath) {
         if (!GameConfig.isOrcCampMap(mapPath) || campExitUnlocked || !campRaidInProgress) {
             return;
@@ -165,30 +170,59 @@ public class OrcManager {
 
         campExitUnlocked = true;
         campClearedEventPending = true;
+        spawnTimer = 0f;
     }
 
+    // Las spawnuje orki cyklicznie, oboz wypelnia wszystkie strefy raz.
     private SpawnProfile getSpawnProfile(String mapPath) {
         if (mapPath == null) {
             return null;
         }
 
         if (GameConfig.isForestOrcMap(mapPath)) {
-            return new SpawnProfile(FOREST_MAX_ORCS, FOREST_SPAWN_INTERVAL, true, false);
+            return new SpawnProfile(FOREST_MAX_ORCS, FOREST_SPAWN_INTERVAL, true);
         }
 
         if (GameConfig.isOrcCampMap(mapPath)) {
-            return new SpawnProfile(0, 0f, false, true);
+            return new SpawnProfile(0, 0f, false);
         }
 
         return null;
     }
 
+    // W obozie tworzymy wroga w kazdej strefie spawnu z Tiled.
     private void populateAllSpawnAreas(MapHandler mapHandler, Player player) {
         for (EnemySpawnArea spawnArea : mapHandler.getEnemySpawnAreas()) {
             trySpawnInArea(spawnArea, mapHandler, player, false);
         }
     }
 
+    // Po ukonczeniu questa oboz moze dospawnowywac moby bez ponownego dawania nagrody.
+    private void respawnInClearedCamp(Player player, MapHandler mapHandler) {
+        int maxCampOrcs = Math.max(1, campInitialOrcCount);
+
+        if (orcs.size() >= maxCampOrcs || spawnTimer < CLEARED_CAMP_RESPAWN_INTERVAL) {
+            return;
+        }
+
+        List<EnemySpawnArea> spawnAreas = mapHandler.getEnemySpawnAreas();
+        if (spawnAreas.isEmpty()) {
+            spawnTimer = 0f;
+            return;
+        }
+
+        for (int i = 0; i < MAX_SPAWN_ATTEMPTS; i++) {
+            EnemySpawnArea spawnArea = spawnAreas.get(MathUtils.random(spawnAreas.size() - 1));
+            if (trySpawnInArea(spawnArea, mapHandler, player, true)) {
+                spawnTimer = 0f;
+                return;
+            }
+        }
+
+        spawnTimer = 0f;
+    }
+
+    // W lesie wybieramy tylko strefy blisko gracza.
     private void spawnOrcNearPlayer(Player player, MapHandler mapHandler) {
         List<EnemySpawnArea> nearbyAreas = getNearbySpawnAreas(player, mapHandler);
         if (nearbyAreas.isEmpty()) {
@@ -207,6 +241,7 @@ public class OrcManager {
         spawnTimer = 0f;
     }
 
+    // Losuje punkt wewnatrz prostokata i sprawdza kolizje oraz dystans od gracza.
     private boolean trySpawnInArea(EnemySpawnArea spawnArea, MapHandler mapHandler, Player player, boolean keepAwayFromPlayer) {
         Rectangle area = spawnArea.bounds();
 
@@ -225,6 +260,7 @@ public class OrcManager {
         return false;
     }
 
+    // enemyType z Tiled decyduje, czy tworzymy zwyklego orka czy OrcBrute.
     private Orc createOrc(float x, float y, String enemyType) {
         if (GameConfig.usesOrc2Skin(enemyType)) {
             return new OrcBrute(
@@ -245,6 +281,7 @@ public class OrcManager {
         );
     }
 
+    // Zwraca strefy spawnu w zasiegu gracza.
     private List<EnemySpawnArea> getNearbySpawnAreas(Player player, MapHandler mapHandler) {
         List<EnemySpawnArea> nearbyAreas = new ArrayList<>();
 
@@ -280,6 +317,6 @@ public class OrcManager {
         return (float) Math.sqrt(dx * dx + dy * dy);
     }
 
-    private record SpawnProfile(int maxOrcs, float spawnInterval, boolean periodicSpawn, boolean instantPopulate) {
+    private record SpawnProfile(int maxOrcs, float spawnInterval, boolean periodicSpawn) {
     }
 }

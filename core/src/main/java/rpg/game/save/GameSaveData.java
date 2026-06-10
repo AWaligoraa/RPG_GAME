@@ -12,15 +12,7 @@ public class GameSaveData {
     public int exp;
     public int level;
 
-    // Stare pola zostaja tylko dla kompatybilnosci ze starszymi zapisami.
-    public boolean grandfatherTalked;
-    public boolean swordFound;
-    public boolean completed;
-    public boolean mysteriousPersonTalked;
-    public boolean gateKeyFound;
-    public boolean forestUnlocked;
-
-    // Nowy zapis questow: kazdy quest zapisuje swoje id i flagi.
+    // Kazdy quest zapisuje swoje id i flagi.
     public SavedQuestData[] quests = new SavedQuestData[0];
 
     // Zapis itemow w plecaku i zalozonym ekwipunku.

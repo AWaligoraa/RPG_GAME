@@ -3,6 +3,8 @@ package rpg.game.player;
 // statystyki HP, EXP, gold, damage, armor i redukcja obrazen.
 public class PlayerStats {
     private static final int EXP_PER_LEVEL = 100;
+    private static final int HP_PER_LEVEL = 5;
+    private static final int DAMAGE_PER_LEVEL = 1;
 
     private int gold = 4000;
     private int hp = 100;
@@ -27,7 +29,7 @@ public class PlayerStats {
     }
 
     public void setCombatStats(int damage, int armor, int damageReduction) {
-        this.damage = Math.max(0, damage);
+        this.damage = Math.max(0, damage) + getLevelDamageBonus();
         this.armor = Math.max(0, armor);
         this.damageReduction = Math.max(0, damageReduction);
     }
@@ -66,6 +68,11 @@ public class PlayerStats {
         while (exp >= requiredExp) {
             exp -= requiredExp;
             level++;
+
+            // Co level zwiekszamy maksymalne HP i leczymy gracza do pelna.
+            this.maxHp += HP_PER_LEVEL;
+            this.hp = this.maxHp;
+
             requiredExp = calculateRequiredExp(level);
             levelUpNotificationPending = true;
         }
@@ -96,5 +103,9 @@ public class PlayerStats {
 
     private int calculateRequiredExp(int level) {
         return level * EXP_PER_LEVEL;
+    }
+
+    private int getLevelDamageBonus() {
+        return (level - 1) * DAMAGE_PER_LEVEL;
     }
 }

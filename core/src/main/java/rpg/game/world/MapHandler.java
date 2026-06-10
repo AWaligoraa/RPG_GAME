@@ -17,6 +17,7 @@ import java.util.List;
 import rpg.game.enemies.EnemySpawnArea;
 import rpg.game.npc.NPC;
 import rpg.game.npc.NpcManager;
+import rpg.game.player.Player;
 import rpg.game.quest.QuestState;
 import rpg.game.utils.GameConfig;
 
@@ -117,7 +118,9 @@ public class MapHandler {
     }
 
     // Dostep do obiektow mapy.
-    public void drawNPCs(SpriteBatch batch) { npcManager.draw(batch); }
+    public void drawNPCs(SpriteBatch batch, QuestState questState, Player player) {
+        npcManager.draw(batch, questState, player);
+    }
     public NPC getNPCAt(Rectangle area) { return npcManager.getAt(area); }
     public MapObject getPortalAt(Rectangle bounds) {
         MapObject portal = repository.getPortal(tiledMap, bounds);
@@ -175,7 +178,7 @@ public class MapHandler {
         return cel != null && cel.contains("villageLocation");
     }
 
-    /** Stare portale tworzone w kodzie — usuwamy, zeby nie zaslanialy Tiled. */
+    // Stare portale tworzone w kodzie usuwamy, zeby nie zaslanialy portali z Tiled.
     private void removeLegacyDynamicCampExitPortals(MapLayer portalLayer) {
         Iterator<MapObject> iterator = portalLayer.getObjects().iterator();
         while (iterator.hasNext()) {
@@ -194,7 +197,6 @@ public class MapHandler {
     public String getSignText(Rectangle area) { return repository.getSignText(tiledMap, area); }
     public String getPickupItemNameInArea(Rectangle area) { return repository.getPickupItemNameInArea(tiledMap, area); }
     public boolean pickUpItem(Rectangle area, String name) { return repository.pickUpItem(tiledMap, area, name); }
-    public List<Rectangle> getEnemySpawnAreas(String enemyType) { return repository.getEnemySpawnAreas(tiledMap, enemyType); }
 
     public List<EnemySpawnArea> getEnemySpawnAreas() { return repository.getEnemySpawnAreas(tiledMap); }
 

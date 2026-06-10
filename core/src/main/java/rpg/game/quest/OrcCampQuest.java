@@ -7,6 +7,7 @@ import rpg.game.screens.GameScreen;
 import rpg.game.ui.dialog.DialogOption;
 import rpg.game.utils.GameConfig;
 
+// Quest obozu orkow: odblokowanie wejscia, pokonanie wodzow i nagroda.
 public class OrcCampQuest extends Quest {
     private static final String FLAG_CAMP_UNLOCKED = "campUnlocked";
     private static final String FLAG_CAMP_CLEARED = "campCleared";
@@ -18,6 +19,7 @@ public class OrcCampQuest extends Quest {
         super("orc_camp", "Oboz Wodzow", QuestReward.of(0, 0));
     }
 
+    // Dialog straznika decyduje, czy gracz moze ruszyc do obozu.
     public void talkToGuard(GameScreen gameScreen, Player player) {
         if (!gameScreen.getQuestState().isForestUnlocked()) {
             gameScreen.showConversation(
@@ -29,7 +31,7 @@ public class OrcCampQuest extends Quest {
 
         if (player.getLevel() < GameConfig.ORC_CAMP_REQUIRED_LEVEL) {
             gameScreen.showConversation(
-                "Za slaby jestes na oboz wodzow. Orki w lesie cie opkonaja — wroc, gdy zbierzesz doswiadczenie"
+                "Za slaby jestes na oboz wodzow. Orki w lesie cie pokonaja - wroc, gdy osiagniesz poziom "
                     + GameConfig.ORC_CAMP_REQUIRED_LEVEL + ".",
                 new DialogOption("Bede farmic", () -> gameScreen.hideMessage())
             );
@@ -38,7 +40,7 @@ public class OrcCampQuest extends Quest {
 
         if (campCleared) {
             gameScreen.showConversation(
-                "Oboz wodzow zostal oczyszczony. Nie ma tam juz wrogow — mozesz przejsc spokojnie.",
+                "Oboz wodzow zostal oczyszczony. Nie ma tam juz wrogow - mozesz przejsc spokojnie.",
                 new DialogOption("Swietnie!", () -> gameScreen.hideMessage())
             );
             return;
@@ -46,7 +48,7 @@ public class OrcCampQuest extends Quest {
 
         if (!campUnlocked) {
             gameScreen.showConversation(
-                "Dobrze cie widziec, " + player.getLevel() + ". poziomie. Na polnocy lasu jest przejscie do obozu wodzow — "
+                "Dobrze cie widziec na " + player.getLevel() + ". poziomie. Na polnocy lasu jest przejscie do obozu wodzow - "
                     + "tam sa najniebezpieczniejsi. Zbieraj zloto w lesie, wyposaz sie u kupca i dopiero wtedy idz.",
                 new DialogOption("Ide do obozu!", () -> {
                     campUnlocked = true;
@@ -64,6 +66,7 @@ public class OrcCampQuest extends Quest {
         );
     }
 
+    // Wolane po wyczyszczeniu obozu z mocniejszych orkow.
     public void onCampRaidCompleted(GameScreen gameScreen) {
         if (campCleared) {
             return;
@@ -82,13 +85,14 @@ public class OrcCampQuest extends Quest {
         return campUnlocked;
     }
 
-    public void setCampUnlocked(boolean campUnlocked) {
-        this.campUnlocked = campUnlocked;
-    }
-
     @Override
     public boolean isCompleted() {
         return campCleared;
+    }
+
+    @Override
+    public boolean isStarted() {
+        return campUnlocked;
     }
 
     @Override
@@ -96,6 +100,7 @@ public class OrcCampQuest extends Quest {
         return null;
     }
 
+    // Cel questa zalezy od mapy, poziomu gracza i stanu wyjscia z obozu.
     public String getTrackerObjective(boolean forestUnlocked, int playerLevel, boolean inOrcCamp, boolean campExitUnlocked) {
         if (campCleared) {
             return null;
@@ -111,7 +116,7 @@ public class OrcCampQuest extends Quest {
 
         if (!campUnlocked) {
             if (playerLevel < GameConfig.ORC_CAMP_REQUIRED_LEVEL) {
-                return "Farmuj orki w lesie — osiagnij poziom " + GameConfig.ORC_CAMP_REQUIRED_LEVEL;
+                return "Farmuj orki w lesie - osiagnij poziom " + GameConfig.ORC_CAMP_REQUIRED_LEVEL;
             }
             return "Porozmawiaj ze straznikiem przy bramie do lasu";
         }

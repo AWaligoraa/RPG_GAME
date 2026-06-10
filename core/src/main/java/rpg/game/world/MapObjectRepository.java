@@ -10,7 +10,9 @@ import java.util.List;
 import rpg.game.enemies.EnemySpawnArea;
 import rpg.game.utils.GameConfig;
 
+// Czyta obiekty z Tiled: portale, znaki, itemy i strefy spawnu wrogow.
 public class MapObjectRepository {
+    // Zwraca pierwszy portal, ktory nachodzi na hitbox gracza.
     public MapObject getPortal(TiledMap map, Rectangle bounds) {
         MapLayer layer = map.getLayers().get(GameConfig.LAYER_PORTAL);
         if (layer == null) return null;
@@ -20,6 +22,7 @@ public class MapObjectRepository {
         return null;
     }
 
+    // Szuka portalu po nazwie, np. do_lasu albo do_obozu.
     public Rectangle getPortalBoundsByName(TiledMap map, String portalName) {
         if (portalName == null) {
             return null;
@@ -40,6 +43,7 @@ public class MapObjectRepository {
         return null;
     }
 
+    // Czyta tekst ze znaku na mapie.
     public String getSignText(TiledMap map, Rectangle area) {
         MapLayer layer = map.getLayers().get(GameConfig.LAYER_SIGNS);
         if (layer == null) return null;
@@ -51,6 +55,7 @@ public class MapObjectRepository {
         return null;
     }
 
+    // Sprawdza, czy w obszarze interakcji lezy item z warstwy Przedmioty.
     public String getPickupItemNameInArea(TiledMap map, Rectangle area) {
         MapLayer layer = map.getLayers().get(GameConfig.LAYER_PICKUP_ITEMS);
         if (layer == null) {
@@ -68,6 +73,7 @@ public class MapObjectRepository {
         return null;
     }
 
+    // Usuwa item z mapy po podniesieniu go przez gracza.
     public boolean pickUpItem(TiledMap map, Rectangle area, String itemName) {
         MapLayer layer = map.getLayers().get(GameConfig.LAYER_PICKUP_ITEMS);
         if (layer == null) return false;
@@ -84,16 +90,7 @@ public class MapObjectRepository {
         return false;
     }
 
-    public List<Rectangle> getEnemySpawnAreas(TiledMap map, String enemyType) {
-        List<Rectangle> areas = new ArrayList<>();
-        for (EnemySpawnArea spawnArea : getEnemySpawnAreas(map)) {
-            if (enemyType == null || enemyType.equalsIgnoreCase(spawnArea.enemyType())) {
-                areas.add(new Rectangle(spawnArea.bounds()));
-            }
-        }
-        return areas;
-    }
-
+    // Zwraca prostokat spawnu razem z enemyType z Tiled.
     public List<EnemySpawnArea> getEnemySpawnAreas(TiledMap map) {
         List<EnemySpawnArea> areas = new ArrayList<>();
         MapLayer layer = map.getLayers().get(GameConfig.LAYER_ENEMY_SPAWNS);

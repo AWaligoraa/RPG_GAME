@@ -9,8 +9,8 @@ import rpg.game.quest.QuestState;
 import rpg.game.screens.GameScreen;
 import rpg.game.ui.dialog.DialogOption;
 import rpg.game.utils.GameConfig;
-import rpg.game.world.PortalSpawn;
 
+// Obsluguje wejscie gracza w portale z Tiled i blokady przejsc miedzy mapami.
 public class PortalController {
     private static final float BLOCKED_PORTAL_PUSHBACK = 42f;
     private static final float MAP_CHANGE_PORTAL_COOLDOWN = 0.45f;
@@ -22,6 +22,7 @@ public class PortalController {
         this.gameScreen = gameScreen;
     }
 
+    // Cooldown chroni przed natychmiastowym ponownym odpaleniem portalu po zmianie mapy.
     public void tick(float delta) {
         if (portalCooldown > 0f) {
             portalCooldown = Math.max(0f, portalCooldown - delta);
@@ -32,6 +33,7 @@ public class PortalController {
         portalCooldown = MAP_CHANGE_PORTAL_COOLDOWN;
     }
 
+    // Sprawdza portal pod graczem i decyduje, czy wolno zmienic mape.
     public void checkPortals(Player player, MapHandler mapHandler) {
         if (portalCooldown > 0f) {
             return;
@@ -76,15 +78,13 @@ public class PortalController {
                 gameScreen.changeMapAtDestinationPortal(
                     nextMap,
                     GameConfig.PORTAL_CAMP_EXIT,
-                    PortalSpawn.Mode.ORC_CAMP_ENTRY,
-                    portal
+                    PortalSpawn.Mode.ORC_CAMP_ENTRY
                 );
             } else if (isLeavingOrcCamp(mapHandler, nextMap)) {
                 gameScreen.changeMapAtDestinationPortal(
                     nextMap,
                     GameConfig.PORTAL_CAMP_ENTER,
-                    PortalSpawn.Mode.VILLAGE_FROM_ORC_CAMP,
-                    portal
+                    PortalSpawn.Mode.VILLAGE_FROM_ORC_CAMP
                 );
             } else {
                 gameScreen.changeMap(nextMap, sx, sy);
@@ -98,6 +98,7 @@ public class PortalController {
             && !GameConfig.isOrcCampMap(nextMap);
     }
 
+    // Z obozu mozna wyjsc dopiero po zabiciu wszystkich wodzow.
     private boolean canLeaveOrcCamp(QuestState questState) {
         if (questState.isOrcCampCleared()) {
             return true;
@@ -107,6 +108,7 @@ public class PortalController {
         return orcManager != null && orcManager.isCampExitUnlocked();
     }
 
+    // Warunki wejscia do obozu: las odblokowany, wymagany level i zgoda straznika.
     private boolean tryEnterOrcCamp(Player player, MapObject portal, MapHandler mapHandler, QuestState questState) {
         if (!questState.isForestUnlocked()) {
             pushPlayerAwayFromPortal(player, portal, mapHandler);
@@ -139,6 +141,7 @@ public class PortalController {
         return true;
     }
 
+    // Odsuwa gracza od zablokowanego portalu, zeby komunikat nie odpalal sie co klatke.
     private void pushPlayerAwayFromPortal(Player player, MapObject portal, MapHandler mapHandler) {
         if (!(portal instanceof RectangleMapObject)) {
             return;

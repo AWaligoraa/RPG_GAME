@@ -9,8 +9,6 @@ import rpg.game.items.Inventory;
 import rpg.game.items.Item;
 import rpg.game.items.ItemType;
 import rpg.game.player.Player;
-import rpg.game.quest.GraveyardQuest;
-import rpg.game.quest.OldManQuest;
 import rpg.game.quest.QuestState;
 
 // Zapisuje i wczytuje stan gry: gracza, questy, inventory i ekwipunek.
@@ -78,13 +76,7 @@ public final class SaveManager {
     public static void applyTo(Player player, QuestState questState, GameSaveData data, Texture iconsTexture) {
         player.applySaveState(data.playerX, data.playerY, data.gold, data.hp, data.maxHp, data.exp, data.level);
 
-        if (data.quests != null && data.quests.length > 0) {
-            questState.applySaveData(data.quests);
-        } else {
-            // Fallback dla starych zapisow sprzed generycznego zapisu questow.
-            questState.getQuest(OldManQuest.class).setSaveState(data.grandfatherTalked, data.swordFound, data.completed);
-            questState.getQuest(GraveyardQuest.class).setSaveState(data.mysteriousPersonTalked, data.gateKeyFound, data.forestUnlocked);
-        }
+        questState.applySaveData(data.quests);
 
         Inventory inventory = player.getInventory();
         inventory.clearAll();
